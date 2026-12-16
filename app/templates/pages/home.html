@@ -1,47 +1,73 @@
 {% extends "layout.html" %}
 {% block content %}
 <section class="hero">
-  <h1>Characterized research peptides, supplied only to verified laboratories</h1>
-  <p class="lead">Synthetic peptides for in vitro and non-clinical research, each lot tested for identity and purity by an independent laboratory. We sell to universities, CROs, biotech and pharmaceutical R&amp;D labs and research institutes.</p>
-  <div class="hero-actions">
-    <a class="btn" href="{{ url_for('public.catalog') }}">Browse the catalog</a>
-    {% if not g.user %}<a class="btn btn-secondary" href="{{ url_for('auth.register') }}">Open a research account</a>{% endif %}
+  <div>
+    <div class="chip-row"><span class="chip chip-light chip-dot">Independent lab CoA on every lot</span></div>
+    <h1>Research peptides for verified labs</h1>
+    <p class="lead">Synthetic peptides for in vitro and non-clinical research. Each lot is tested for identity and purity by an independent laboratory before release. We supply universities, CROs, biotech and pharmaceutical R&amp;D labs and research institutes.</p>
+    <div class="hero-actions">
+      <a class="btn btn-arrow" href="{{ url_for('public.catalog') }}">Browse {{ product_count }} compounds</a>
+      {% if not g.user %}<a class="btn btn-ghost" href="{{ url_for('auth.register') }}">Open a research account</a>{% endif %}
+    </div>
+    <ul class="checks">
+      <li>HPLC purity</li><li>Mass spec identity</li><li>Lot-specific CoA</li><li>Institutional accounts only</li>
+    </ul>
   </div>
+
+  <aside class="panel hero-card" aria-label="Latest released lots">
+    <span class="chip chip-light chip-dot">Latest released lots</span>
+    {% for l in latest_lots %}
+    <div class="coa-card">
+      <div class="coa-head">
+        <span class="coa-icon" aria-hidden="true">⌬</span>
+        <div>
+          <div class="coa-kicker">Certificate of analysis</div>
+          <div class="coa-title"><a href="{{ url_for('public.product', slug=l.slug) }}">{{ l.name }}</a></div>
+        </div>
+      </div>
+      <div class="coa-body">
+        <div class="coa-lot"><span class="coa-kicker">Lot</span><span class="mono">{{ l.lot_number }}</span><span class="small muted">{{ l.purity_result }}</span></div>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('public.product', slug=l.slug) }}">View lot</a>
+      </div>
+    </div>
+    {% else %}
+    <p class="muted">Released lots and their certificates will appear here.</p>
+    {% endfor %}
+  </aside>
 </section>
 
 <section aria-labelledby="how-heading" class="section">
-  <h2 id="how-heading">How ordering works</h2>
+  <span class="eyebrow">How ordering works</span>
+  <h2 id="how-heading">Four steps before anything ships</h2>
   <ol class="steps">
-    <li><strong>Apply for an account.</strong> Tell us about your organization, your institutional shipping address and your lab's principal investigator or manager.</li>
-    <li><strong>We verify your organization.</strong> We confirm the organization, address and lab contact before ordering opens.</li>
-    <li><strong>Order against a purchase order.</strong> Pricing and checkout open once verified. Pay by invoice through ACH or wire.</li>
-    <li><strong>Every order is reviewed.</strong> Orders ship to your verified institutional address with lot-specific certificates of analysis.</li>
+    <li><strong>Apply for an account</strong>Tell us about your organization, your institutional shipping address and your lab's principal investigator or manager.</li>
+    <li><strong>We verify your organization</strong>We confirm the organization, address and lab contact before ordering opens.</li>
+    <li><strong>Order against a PO</strong>Pricing and checkout open once verified. Pay by invoice through ACH or wire.</li>
+    <li><strong>Every order is reviewed</strong>Orders ship to your verified institutional address with lot-specific certificates of analysis.</li>
   </ol>
 </section>
 
 {% if featured %}
 <section aria-labelledby="featured-heading" class="section">
-  <h2 id="featured-heading">From the catalog</h2>
+  <span class="eyebrow">From the catalog</span>
+  <div class="page-head">
+    <h2 id="featured-heading">Characterized reference peptides</h2>
+    <a class="btn btn-ghost btn-small btn-arrow" href="{{ url_for('public.catalog') }}">Full catalog</a>
+  </div>
   <ul class="product-grid">
-    {% for p in featured %}
-    <li class="product-card">
-      <a href="{{ url_for('public.product', slug=p.slug) }}">
-        <span class="card-category">{{ p.category }}</span>
-        <span class="card-title">{{ p.name }}</span>
-        <span class="card-meta">{% if p.cas_number %}CAS {{ p.cas_number }} · {% endif %}{{ p.purity_spec }}</span>
-      </a>
-    </li>
-    {% endfor %}
+    {% for p in featured %}{% include "pages/_product_card.html" %}{% endfor %}
   </ul>
 </section>
 {% endif %}
 
 <section class="section two-col">
-  <div>
-    <h2>Documented quality</h2>
-    <p>Every lot is tested at an independent US laboratory by HPLC and mass spectrometry. Verified accounts can download the certificate of analysis for each released lot.</p>
+  <div class="panel">
+    <span class="eyebrow">Quality</span>
+    <h2>Documented, lot by lot</h2>
+    <p>Every lot is tested at an independent laboratory by HPLC and mass spectrometry. Verified accounts can download the certificate of analysis for each released lot.</p>
   </div>
-  <div>
+  <div class="panel">
+    <span class="eyebrow">Compliance</span>
     <h2>Research use only</h2>
     <p>Our products are for laboratory research only. They are not for use in humans or animals. Read our <a href="{{ url_for('public.research_use') }}">research-use policy</a> before applying.</p>
   </div>

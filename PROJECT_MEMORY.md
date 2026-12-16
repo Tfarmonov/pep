@@ -5,6 +5,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 ## Current state
 - Compliance research done; full plan in the living doc (https://claude.ai/artifact/WeGfvuHTwprq5DJtaGcL88) with a summary in `docs/compliance-plan.md`.
 - Website built in Python/Flask (`app/`): registration with attestation, admin account verification, gated pricing, cart, checkout (PO plus invoice, attestation on every order), order review queue, products, lots and CoA, audit log, SEO (meta, JSON-LD, sitemap, robots). 24 tests pass (`pytest`); a browser smoke test showed no console errors.
+- UI restyled (2026-12-16) to a dark violet theme using gentlemanaminos.com as a visual reference only (colors, type, pill buttons, glass cards). No name, logo, images or copy taken. Fonts self-hosted in `app/static/fonts` (Archivo, Poppins, IBM Plex Mono; SIL OFL).
 - Seed catalog is SAMPLE data (6 peptides; CAS numbers, molecular weights and prices unverified, `data_verified = 0`).
 - Repo scaffolded locally. Not yet pushed: GitHub repo `pep` still needs to be created by the owner (the Claude session could not create repos).
 
@@ -16,6 +17,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-16 | Repo should be private | Compliance notes are internal planning |
 | 2026-12-16 | Website stack: Python 3.13 + Flask, Jinja2, SQLite, plain CSS, minimal JS | Owner asked for Python instead of the first Node.js draft |
 | 2026-12-16 | No card payments; PO + invoice (ACH/wire) only; every order manually reviewed | Compliance plan: processors restrict peptides; manual review limits diversion |
+| 2026-12-16 | Borrow only the reference site's visual style, not its consumer patterns (public prices, sale banners, reconstitution solution, add-to-cart for anyone) | Those patterns conflict with the B2B compliance plan |
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
 
 ## Open questions / next steps
@@ -31,6 +33,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-16 (UI restyle)
+- Asked: use gentlemanaminos.com as a UI reference. Allowed that host in the environment network settings to view it.
+- Done: new dark theme stylesheet, self-hosted fonts, two-column hero with latest released lots, catalog as product cards, chips on product pages. Tests pass; browser check showed no console errors.
 
 ### 2026-12-16 (website)
 - Asked: build the website following the compliance doc: login, account creation, cart, buyer pages, SEO with schema, JS, admin backend. Then: "do it in all of the proper languages" → Python.
@@ -51,6 +57,10 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-16 | `app/static/css/site.css`, `app/static/fonts/` | Dark theme; self-hosted fonts |
+| 2026-12-16 | `app/templates/layout.html`, `pages/home.html`, `pages/catalog.html`, `pages/product.html`, `pages/_product_card.html` | Restyled header, hero, catalog cards, product chips |
+| 2026-12-16 | `app/public.py` | Home shows latest released lots and product count; catalog passes sequences |
+| 2026-12-16 | `.gitignore` | Ignore `*.bundle` backups |
 | 2026-12-16 | `app/` (`__init__.py`, `db.py`, `schema.sql`, `compliance.py`, `security.py`, `seo.py`, `public.py`, `auth.py`, `account.py`, `admin.py`, `seed.py`) | Created: Flask application |
 | 2026-12-16 | `app/templates/` (layout, pages, account, admin) | Created: Jinja2 templates |
 | 2026-12-16 | `app/static/` (`css/site.css`, `js/site.js`, `favicon.svg`, `coa/sample-coa.html`) | Created |

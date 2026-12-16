@@ -1,0 +1,9 @@
+<li class="product-card">
+  <a href="{{ url_for('public.product', slug=p.slug) }}">
+    <span class="card-visual" aria-hidden="true">{{ (p.sequence or p.name)[:42] }}{% if p.sequence and p.sequence|length > 42 %}…{% endif %}</span>
+    <span class="card-category">{{ p.category }}</span>
+    <span class="card-title">{{ p.name }}</span>
+    <span class="card-meta">{% if p.cas_number %}CAS {{ p.cas_number }} · {% endif %}{{ p.purity_spec }}</span>
+    <span class="card-foot">{{ 'View sizes and pricing' if g.is_approved else 'Specifications and lots' }}</span>
+  </a>
+</li>

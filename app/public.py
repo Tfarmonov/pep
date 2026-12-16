@@ -29,10 +29,18 @@ FAQ = [
 @bp.get("/")
 def home():
     featured = get_db().execute(
-        "SELECT slug, name, category, purity_spec, cas_number FROM products WHERE active = 1 ORDER BY name LIMIT 6"
+        "SELECT slug, name, category, purity_spec, cas_number, sequence FROM products WHERE active = 1 "
+        "ORDER BY name LIMIT 6"
     ).fetchall()
+    latest_lots = get_db().execute(
+        "SELECT l.lot_number, l.purity_result, l.test_lab, p.name, p.slug FROM lots l "
+        "JOIN products p ON p.id = l.product_id WHERE l.released = 1 AND p.active = 1 "
+        "ORDER BY l.created_at DESC, l.id DESC LIMIT 2"
+    ).fetchall()
+    product_count = get_db().execute("SELECT COUNT(*) FROM products WHERE active = 1").fetchone()[0]
     meta = seo.page_meta(path="/", jsonld=[seo.organization_ld(), seo.website_ld()])
-    return render_template("pages/home.html", meta=meta, featured=featured)
+    return render_template("pages/home.html", meta=meta, featured=featured, latest_lots=latest_lots,
+                           product_count=product_count)
 
 
 @bp.get("/catalog")
@@ -48,7 +56,7 @@ def catalog():
         where.append("category = ?")
         params.append(category)
     products = db.execute(
-        f"SELECT slug, name, category, purity_spec, cas_number, molecular_weight FROM products "
+        f"SELECT slug, name, category, purity_spec, cas_number, molecular_weight, sequence FROM products "
         f"WHERE {' AND '.join(where)} ORDER BY name", params,
     ).fetchall()
     categories = [r[0] for r in db.execute("SELECT DISTINCT category FROM products WHERE active = 1 ORDER BY category")]
