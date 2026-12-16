@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Research-use policy</h1>
+<p class="lead">We supply peptides only to verified research organizations, for in vitro and non-clinical laboratory research.</p>
+
+<section class="section">
+  <h2>The attestation every buyer accepts</h2>
+  <p>Each organization accepts these terms when it applies, and again on every order:</p>
+  <ul class="checklist">
+    {% for line in ATTESTATION_TEXT %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <h2>Who we sell to</h2>
+  <ul>
+    {% for label in ORG_TYPES.values() %}<li>{{ label }}</li>{% endfor %}
+  </ul>
+  <p>We do not sell to individuals, ship to residential addresses or PO boxes, or accept orders for human or veterinary use.</p>
+</section>
+
+<section class="section">
+  <h2>Questions</h2>
+  <dl class="faq">
+    {% for q, a in faq %}<dt>{{ q }}</dt><dd>{{ a }}</dd>{% endfor %}
+  </dl>
+</section>
+{% endblock %}

@@ -1,7 +1,10 @@
+*.log
 .DS_Store
 .env
 .env.*
-*.log
-node_modules/
+.pytest_cache/
 .venv/
 __pycache__/
+data/*.db
+data/*.db-*
+instance/

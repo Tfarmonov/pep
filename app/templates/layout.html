@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.title }}</title>
+  <meta name="description" content="{{ meta.description }}">
+  {% if meta.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  {% if meta.canonical %}<link rel="canonical" href="{{ meta.canonical }}">{% endif %}
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:title" content="{{ meta.title }}">
+  <meta property="og:description" content="{{ meta.description }}">
+  <meta property="og:type" content="{{ meta.og_type }}">
+  {% if meta.canonical %}<meta property="og:url" content="{{ meta.canonical }}">{% endif %}
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0f3d5e">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  {% for ld in meta.jsonld %}
+  <script type="application/ld+json">{{ ld | tojson }}</script>
+  {% endfor %}
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</head>
+<body{% if request.blueprint == 'admin' %} class="is-admin"{% endif %}>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="ruo-banner" role="note">
+    For research use only. Not for human or veterinary use. Sold only to verified research organizations.
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ url_for('public.home') }}">{{ site_name }}</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a href="{{ url_for('public.catalog') }}"{% if current_path.startswith('/catalog') or current_path.startswith('/products') %} aria-current="page"{% endif %}>Catalog</a>
+        <a href="{{ url_for('public.research_use') }}"{% if current_path == '/research-use-policy' %} aria-current="page"{% endif %}>Research-use policy</a>
+        <a href="{{ url_for('public.about') }}"{% if current_path == '/about' %} aria-current="page"{% endif %}>About</a>
+        {% if g.user %}
+          {% if g.is_admin %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
+          {% if g.org %}<a href="{{ url_for('account.dashboard') }}">Account</a>{% endif %}
+          {% if g.is_approved %}<a href="{{ url_for('account.cart') }}" class="cart-link">Cart <span class="badge" aria-label="{{ g.cart_count }} items">{{ g.cart_count }}</span></a>{% endif %}
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit" class="link-button">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Sign in</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-small">Open an account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap main">
+    {% if request.blueprint == 'admin' %}
+    <nav class="admin-nav" aria-label="Admin">
+      {% for key, endpoint, text in [('dashboard', 'admin.dashboard', 'Dashboard'), ('organizations', 'admin.organizations', 'Account verification'), ('orders', 'admin.orders', 'Orders'), ('products', 'admin.products', 'Products and lots'), ('audit', 'admin.audit_log', 'Audit log')] %}
+        <a href="{{ url_for(endpoint) }}"{% if admin_section == key %} aria-current="page"{% endif %}>{{ text }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="brand-small">{{ site_name }}</p>
+        <p class="muted">Characterized peptides for in vitro and non-clinical laboratory research. All products are for research use only and are not for human or veterinary use, diagnostic use, or use as drugs, food, cosmetics or supplements.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="{{ url_for('public.catalog') }}">Catalog</a>
+        <a href="{{ url_for('public.research_use') }}">Research-use policy</a>
+        <a href="{{ url_for('public.terms') }}">Terms of sale</a>
+        <a href="{{ url_for('public.about') }}">About</a>
+      </nav>
+    </div>
+    <p class="wrap muted small">&copy; {{ year }} {{ site_name }}</p>
+  </footer>
+</body>
+</html>

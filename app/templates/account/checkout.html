@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Checkout</h1>
+
+{% if errors %}
+<div class="alert alert-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<div class="checkout-layout">
+  <form method="post" action="{{ url_for('account.checkout') }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <fieldset>
+      <legend>Ship to (verified address)</legend>
+      <pre class="address">{{ ship_to }}</pre>
+      <p class="field-note">Orders ship only to your organization's verified address. Contact us to change it.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Payment</legend>
+      <label for="po_number">Purchase order number</label>
+      <input id="po_number" name="po_number" maxlength="60" value="{{ f.get('po_number', '') }}" required>
+      <p>Payment method</p>
+      <label class="radio"><input type="radio" name="payment_method" value="invoice_ach"{% if f.get('payment_method') != 'invoice_wire' %} checked{% endif %}> Invoice, pay by ACH</label>
+      <label class="radio"><input type="radio" name="payment_method" value="invoice_wire"{% if f.get('payment_method') == 'invoice_wire' %} checked{% endif %}> Invoice, pay by wire transfer</label>
+    </fieldset>
+
+    <fieldset class="attestation">
+      <legend>Research-use attestation for this order</legend>
+      <ul class="checklist">{% for line in ATTESTATION_TEXT %}<li>{{ line }}</li>{% endfor %}</ul>
+      <label class="checkbox"><input type="checkbox" name="attest" value="yes" required data-enables="checkout-submit"> I confirm these terms apply to this order.</label>
+    </fieldset>
+
+    <p class="muted">Every order is reviewed before it ships. We email the invoice once the order is approved.</p>
+    <button class="btn" type="submit" id="checkout-submit">Submit order for review</button>
+  </form>
+
+  <aside class="order-summary" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">Order summary</h2>
+    <ul class="summary-list">
+      {% for i in items %}<li><span>{{ i.qty }} × {{ i.name }}, {{ i.size_label }}</span><span>{{ money(i.qty * i.price_cents) }}</span></li>{% endfor %}
+    </ul>
+    <p class="summary-total"><span>Subtotal</span><strong>{{ money(subtotal) }}</strong></p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Your account</h1>
+
+<section class="status-card status-{{ g.org.status }}" aria-labelledby="status-heading">
+  <h2 id="status-heading">{{ g.org.name }}</h2>
+  {% if g.org.status == 'pending' %}
+    <p><strong>Verification in progress.</strong> We are confirming your organization, shipping address and lab contact. Ordering and pricing open once you are approved.</p>
+  {% elif g.org.status == 'approved' %}
+    <p><strong>Verified.</strong> You can see pricing and place orders. <a href="{{ url_for('public.catalog') }}">Browse the catalog</a>.</p>
+  {% elif g.org.status == 'rejected' %}
+    <p><strong>Application not approved.</strong> We could not verify this organization for research purchasing. Contact us if you believe this is a mistake.</p>
+  {% else %}
+    <p><strong>Account suspended.</strong> Ordering is paused for this organization. Contact us to resolve it.</p>
+  {% endif %}
+  <dl class="inline-dl">
+    <dt>Ship-to address</dt><dd>{{ g.org.address_line1 }}{% if g.org.address_line2 %}, {{ g.org.address_line2 }}{% endif %}, {{ g.org.city }}, {{ g.org.state }} {{ g.org.postal_code }}</dd>
+    <dt>Lab contact</dt><dd>{{ g.org.pi_name }}</dd>
+    <dt>Attestation accepted</dt><dd>{{ g.org.attested_at }} UTC (version {{ g.org.attestation_version }})</dd>
+  </dl>
+</section>
+
+<nav class="account-links" aria-label="Account">
+  <a href="{{ url_for('account.orders') }}">Orders</a>
+  {% if g.is_approved %}<a href="{{ url_for('account.cart') }}">Cart</a><a href="{{ url_for('account.documents') }}">Certificates of analysis</a>{% endif %}
+  <a href="{{ url_for('account.profile') }}">Profile and password</a>
+</nav>
+
+<section class="section" aria-labelledby="recent-heading">
+  <h2 id="recent-heading">Recent orders</h2>
+  {% if not orders %}
+    <p>No orders yet.</p>
+  {% else %}
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col">Status</th><th scope="col" class="num">Subtotal</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr><th scope="row"><a href="{{ url_for('account.order', number=o.order_number) }}">{{ o.order_number }}</a></th><td>{{ o.created_at[:10] }}</td><td><span class="pill pill-{{ o.status }}">{{ o.status | label }}</span></td><td class="num">{{ money(o.subtotal_cents) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

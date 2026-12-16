@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('admin.organizations', status=org.status) }}">Accounts</a> / <span aria-current="page">{{ org.name }}</span></nav>
+<h1>{{ org.name }}</h1>
+<p><span class="pill pill-{{ org.status }}">{{ org.status }}</span>{% if org.free_email_flag %} <span class="pill pill-flag">Free email domain</span>{% endif %}</p>
+
+<div class="two-col">
+<section>
+  <h2>Application</h2>
+  <dl class="inline-dl">
+    <dt>Type</dt><dd>{{ ORG_TYPES.get(org.org_type, org.org_type) }}</dd>
+    <dt>Tax ID / EIN</dt><dd>{{ org.tax_id }}</dd>
+    <dt>Website</dt><dd>{% if org.website %}<a href="{{ org.website }}" rel="noopener noreferrer nofollow" target="_blank">{{ org.website }}</a>{% else %}—{% endif %}</dd>
+    <dt>Ship-to address</dt><dd>{{ org.address_line1 }}{% if org.address_line2 %}, {{ org.address_line2 }}{% endif %}, {{ org.city }}, {{ org.state }} {{ org.postal_code }}, {{ org.country }}</dd>
+    <dt>PI / lab manager</dt><dd>{{ org.pi_name }} ({{ org.pi_email }})</dd>
+    <dt>User email domains</dt><dd>{{ email_domains | join(', ') }}</dd>
+    <dt>Attestation</dt><dd>{{ org.attested_at }} UTC, version {{ org.attestation_version }}</dd>
+    <dt>Applied</dt><dd>{{ org.created_at }} UTC</dd>
+    {% if org.reviewed_at %}<dt>Last review</dt><dd>{{ org.reviewed_at }} UTC</dd>{% endif %}
+  </dl>
+  <h3>Research description</h3>
+  <p class="prewrap">{{ org.research_description }}</p>
+  {% if org.review_notes %}<h3>Review notes</h3><p class="prewrap">{{ org.review_notes }}</p>{% endif %}
+</section>
+
+<section>
+  <h2>Decision</h2>
+  <form method="post" action="{{ url_for('admin.organization_status', org_id=org.id) }}" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <fieldset>
+      <legend>Verification checklist (all required to approve)</legend>
+      {% for key, text in checks %}
+        <label class="checkbox"><input type="checkbox" name="{{ key }}" value="1"> {{ text }}</label>
+      {% endfor %}
+    </fieldset>
+    <label for="review_notes">Review notes (required; how each item was verified)</label>
+    <textarea id="review_notes" name="review_notes" rows="4" required>{{ org.review_notes or '' }}</textarea>
+    <label for="org-status">New status</label>
+    <select id="org-status" name="status">
+      {% for s in ['approved', 'rejected', 'suspended', 'pending'] %}<option value="{{ s }}"{% if s == org.status %} selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit" data-confirm="Save this decision? It is recorded in the audit log.">Save decision</button>
+  </form>
+</section>
+</div>
+
+<section class="section">
+  <h2>Users</h2>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Title</th><th scope="col">Phone</th><th scope="col">Last login</th></tr></thead>
+    <tbody>{% for u in users %}<tr><th scope="row">{{ u.full_name }}</th><td>{{ u.email }}</td><td>{{ u.job_title or '—' }}</td><td>{{ u.phone or '—' }}</td><td>{{ u.last_login_at or 'Never' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="section">
+  <h2>Orders</h2>
+  {% if not orders %}<p class="muted">No orders.</p>{% else %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col">Status</th><th scope="col" class="num">Subtotal</th></tr></thead>
+    <tbody>{% for o in orders %}<tr><th scope="row"><a href="{{ url_for('admin.order', number=o.order_number) }}">{{ o.order_number }}</a></th><td>{{ o.created_at[:10] }}</td><td><span class="pill pill-{{ o.status }}">{{ o.status | label }}</span></td><td class="num">{{ money(o.subtotal_cents) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>History</h2>
+  {% with rows = log %}{% include "admin/_audit_table.html" %}{% endwith %}
+</section>
+{% endblock %}

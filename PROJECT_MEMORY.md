@@ -4,6 +4,8 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Current state
 - Compliance research done; full plan in the living doc (https://claude.ai/artifact/WeGfvuHTwprq5DJtaGcL88) with a summary in `docs/compliance-plan.md`.
+- Website built in Python/Flask (`app/`): registration with attestation, admin account verification, gated pricing, cart, checkout (PO plus invoice, attestation on every order), order review queue, products, lots and CoA, audit log, SEO (meta, JSON-LD, sitemap, robots). 24 tests pass (`pytest`); a browser smoke test showed no console errors.
+- Seed catalog is SAMPLE data (6 peptides; CAS numbers, molecular weights and prices unverified, `data_verified = 0`).
 - Repo scaffolded locally. Not yet pushed: GitHub repo `pep` still needs to be created by the owner (the Claude session could not create repos).
 
 ## Key decisions
@@ -12,9 +14,15 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-15 | Business model: B2B research supplier to verified labs, not a consumer store | FDA's 2026 warning letters targeted consumer "research peptide" sellers despite RUO disclaimers |
 | 2026-12-15 | Compounder supply only after counsel confirms peptide eligibility | 503A bulks-list status of many peptides is still unsettled |
 | 2026-12-16 | Repo should be private | Compliance notes are internal planning |
+| 2026-12-16 | Website stack: Python 3.13 + Flask, Jinja2, SQLite, plain CSS, minimal JS | Owner asked for Python instead of the first Node.js draft |
+| 2026-12-16 | No card payments; PO + invoice (ACH/wire) only; every order manually reviewed | Compliance plan: processors restrict peptides; manual review limits diversion |
+| 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
 
 ## Open questions / next steps
 - [ ] Owner creates the empty GitHub repo `pep` (private), connects GitHub to Claude, then push
+- [ ] Verify or replace sample catalog data, then set `data_verified`; real CoAs from an independent lab
+- [ ] Choose the real company name, domain and contact details (`SITE_NAME`, `BASE_URL`)
+- [ ] Before launch: Postgres or managed DB, email notifications (order received/approved), password reset, gunicorn + HTTPS hosting, backups, attorney review of terms and the research-use policy
 - [ ] Retain an FDA regulatory attorney; work through the questions in `docs/compliance-plan.md`
 - [ ] Verify warning-letter names and dates against FDA's warning letter database
 - [ ] Check current eCFR text of 21 CFR 201.125
@@ -23,6 +31,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-16 (website)
+- Asked: build the website following the compliance doc: login, account creation, cart, buyer pages, SEO with schema, JS, admin backend. Then: "do it in all of the proper languages" → Python.
+- Done: discarded an uncommitted Node.js draft; built a Flask app with Jinja2 templates, SQL schema, CSS, progressive-enhancement JS, JSON-LD and XML sitemap. Added tests. Fixed two bugs found by the tests: an empty CSRF token was accepted when no session existed; empty product form/storage fields crashed product creation.
 
 ### 2026-12-16
 - Asked: create GitHub repo `pep`; then set up startup files and a memory file.
@@ -39,6 +51,13 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-16 | `app/` (`__init__.py`, `db.py`, `schema.sql`, `compliance.py`, `security.py`, `seo.py`, `public.py`, `auth.py`, `account.py`, `admin.py`, `seed.py`) | Created: Flask application |
+| 2026-12-16 | `app/templates/` (layout, pages, account, admin) | Created: Jinja2 templates |
+| 2026-12-16 | `app/static/` (`css/site.css`, `js/site.js`, `favicon.svg`, `coa/sample-coa.html`) | Created |
+| 2026-12-16 | `tests/` | Created: 24 tests |
+| 2026-12-16 | `wsgi.py`, `requirements.txt`, `requirements-dev.txt`, `data/.gitkeep` | Created |
+| 2026-12-16 | `.gitignore` | Added Python entries |
+| 2026-12-16 | `README.md` | Added website overview, run instructions, configuration |
 | 2026-12-16 | `CLAUDE.md` | Created: project instructions and memory protocol |
 | 2026-12-16 | `PROJECT_MEMORY.md` | Created: memory file |
 | 2026-12-16 | `.gitignore` | Created |

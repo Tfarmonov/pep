@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('account.dashboard') }}">Account</a> / <a href="{{ url_for('account.orders') }}">Orders</a> / <span aria-current="page">{{ order.order_number }}</span></nav>
+<h1>Order {{ order.order_number }}</h1>
+<p><span class="pill pill-{{ order.status }}">{{ order.status | label }}</span></p>
+{% if order.status == 'under_review' %}<p class="muted">We review every order before it ships. You will receive the invoice once it is approved.</p>{% endif %}
+
+<dl class="inline-dl">
+  <dt>Placed</dt><dd>{{ order.created_at }} UTC</dd>
+  <dt>PO number</dt><dd>{{ order.po_number }}</dd>
+  <dt>Payment</dt><dd>{{ 'Invoice, wire transfer' if order.payment_method == 'invoice_wire' else 'Invoice, ACH' }}</dd>
+  <dt>Research-use attestation</dt><dd>Accepted {{ order.end_use_attested_at }} UTC</dd>
+  {% if order.tracking_number %}<dt>Tracking</dt><dd>{{ order.tracking_number }}</dd>{% endif %}
+</dl>
+
+<h2>Ship to</h2>
+<pre class="address">{{ order.ship_to }}</pre>
+
+<h2>Items</h2>
+<div class="table-wrap">
+<table class="data-table">
+  <thead><tr><th scope="col">Product</th><th scope="col">Size</th><th scope="col">Lot</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Total</th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr><th scope="row">{{ i.product_name }}</th><td>{{ i.size_label }} <span class="muted small">{{ i.sku }}</span></td><td>{{ i.lot_number or 'Assigned at shipping' }}</td><td class="num">{{ i.qty }}</td><td class="num">{{ money(i.unit_price_cents) }}</td><td class="num">{{ money(i.qty * i.unit_price_cents) }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row" colspan="5">Subtotal</th><td class="num"><strong>{{ money(order.subtotal_cents) }}</strong></td></tr></tfoot>
+</table>
+</div>
+{% endblock %}

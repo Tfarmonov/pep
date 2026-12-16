@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Admin dashboard</h1>
+<ul class="stat-grid">
+  <li><a href="{{ url_for('admin.organizations', status='pending') }}"><strong>{{ stats.pending_orgs }}</strong> accounts awaiting verification</a></li>
+  <li><a href="{{ url_for('admin.orders', status='under_review') }}"><strong>{{ stats.review_orders }}</strong> orders under review</a></li>
+  <li><a href="{{ url_for('admin.orders', status='approved') }}"><strong>{{ stats.to_ship }}</strong> approved orders to ship</a></li>
+  <li><a href="{{ url_for('admin.products') }}"><strong>{{ stats.unverified_products }}</strong> products with unverified data</a></li>
+  <li><a href="{{ url_for('admin.organizations', status='approved') }}"><strong>{{ stats.approved_orgs }}</strong> approved organizations</a></li>
+</ul>
+{% if stats.unverified_products %}
+<div class="alert alert-warning" role="status">Some products have technical data (CAS number, molecular weight) that has not been checked against a primary source. Verify each one before launch.</div>
+{% endif %}
+<section class="section">
+  <h2>Recent activity</h2>
+  {% with rows = recent %}{% include "admin/_audit_table.html" %}{% endwith %}
+  <p><a href="{{ url_for('admin.audit_log') }}">Full audit log</a></p>
+</section>
+{% endblock %}

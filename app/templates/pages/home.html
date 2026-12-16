@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Characterized research peptides, supplied only to verified laboratories</h1>
+  <p class="lead">Synthetic peptides for in vitro and non-clinical research, each lot tested for identity and purity by an independent laboratory. We sell to universities, CROs, biotech and pharmaceutical R&amp;D labs and research institutes.</p>
+  <div class="hero-actions">
+    <a class="btn" href="{{ url_for('public.catalog') }}">Browse the catalog</a>
+    {% if not g.user %}<a class="btn btn-secondary" href="{{ url_for('auth.register') }}">Open a research account</a>{% endif %}
+  </div>
+</section>
+
+<section aria-labelledby="how-heading" class="section">
+  <h2 id="how-heading">How ordering works</h2>
+  <ol class="steps">
+    <li><strong>Apply for an account.</strong> Tell us about your organization, your institutional shipping address and your lab's principal investigator or manager.</li>
+    <li><strong>We verify your organization.</strong> We confirm the organization, address and lab contact before ordering opens.</li>
+    <li><strong>Order against a purchase order.</strong> Pricing and checkout open once verified. Pay by invoice through ACH or wire.</li>
+    <li><strong>Every order is reviewed.</strong> Orders ship to your verified institutional address with lot-specific certificates of analysis.</li>
+  </ol>
+</section>
+
+{% if featured %}
+<section aria-labelledby="featured-heading" class="section">
+  <h2 id="featured-heading">From the catalog</h2>
+  <ul class="product-grid">
+    {% for p in featured %}
+    <li class="product-card">
+      <a href="{{ url_for('public.product', slug=p.slug) }}">
+        <span class="card-category">{{ p.category }}</span>
+        <span class="card-title">{{ p.name }}</span>
+        <span class="card-meta">{% if p.cas_number %}CAS {{ p.cas_number }} · {% endif %}{{ p.purity_spec }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="section two-col">
+  <div>
+    <h2>Documented quality</h2>
+    <p>Every lot is tested at an independent US laboratory by HPLC and mass spectrometry. Verified accounts can download the certificate of analysis for each released lot.</p>
+  </div>
+  <div>
+    <h2>Research use only</h2>
+    <p>Our products are for laboratory research only. They are not for use in humans or animals. Read our <a href="{{ url_for('public.research_use') }}">research-use policy</a> before applying.</p>
+  </div>
+</section>
+{% endblock %}

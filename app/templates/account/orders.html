@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Orders</h1>
+{% if not orders %}
+  <p>No orders yet.{% if g.is_approved %} <a href="{{ url_for('public.catalog') }}">Browse the catalog</a>.{% endif %}</p>
+{% else %}
+<div class="table-wrap">
+<table class="data-table">
+  <thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col">PO number</th><th scope="col">Status</th><th scope="col" class="num">Subtotal</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('account.order', number=o.order_number) }}">{{ o.order_number }}</a></th>
+      <td>{{ o.created_at[:10] }}</td>
+      <td>{{ o.po_number }}</td>
+      <td><span class="pill pill-{{ o.status }}">{{ o.status | label }}</span></td>
+      <td class="num">{{ money(o.subtotal_cents) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

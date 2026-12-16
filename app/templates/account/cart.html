@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Cart</h1>
+{% if not items %}
+  <p>Your cart is empty. <a href="{{ url_for('public.catalog') }}">Browse the catalog</a>.</p>
+{% else %}
+<div class="table-wrap">
+<table class="data-table cart-table">
+  <thead><tr><th scope="col">Product</th><th scope="col">Size</th><th scope="col" class="num">Unit price</th><th scope="col">Quantity</th><th scope="col" class="num">Line total</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('public.product', slug=i.slug) }}">{{ i.name }}</a></th>
+      <td>{{ i.size_label }} <span class="muted small">{{ i.sku }}</span></td>
+      <td class="num">{{ money(i.price_cents) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('account.cart_update') }}" class="qty-form">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="item_id" value="{{ i.id }}">
+          <label class="visually-hidden" for="cart-qty-{{ i.id }}">Quantity</label>
+          <input class="qty" id="cart-qty-{{ i.id }}" name="qty" type="number" min="1" max="{{ i.max_qty_per_order }}" value="{{ i.qty }}" data-autosubmit>
+          <noscript><button class="btn btn-small" type="submit">Update</button></noscript>
+        </form>
+      </td>
+      <td class="num">{{ money(i.qty * i.price_cents) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('account.cart_remove') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="item_id" value="{{ i.id }}">
+          <button class="link-button" type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row" colspan="4">Subtotal</th><td class="num"><strong>{{ money(subtotal) }}</strong></td><td></td></tr></tfoot>
+</table>
+</div>
+<p class="muted">Shipping and any applicable tax are added to the invoice.</p>
+<a class="btn" href="{{ url_for('account.checkout') }}">Continue to checkout</a>
+{% endif %}
+{% endblock %}

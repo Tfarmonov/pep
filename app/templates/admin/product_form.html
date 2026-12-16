@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% set pid = p.id if p.id is defined else none %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('admin.products') }}">Products</a> / <span aria-current="page">{{ p.name if pid else 'New product' }}</span></nav>
+<h1>{{ p.name if pid else 'New product' }}</h1>
+
+{% if errors %}
+<div class="alert alert-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<form method="post" action="{{ url_for('admin.product_update', product_id=pid) if pid else url_for('admin.product_create') }}" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="two-col">
+    <div>
+      <label for="name">Name</label>
+      <input id="name" name="name" value="{{ p.name or '' }}" required>
+      <label for="slug">URL slug</label>
+      <input id="slug" name="slug" value="{{ p.slug or '' }}" pattern="[a-z0-9\-]+" required data-slug-from="name">
+      <label for="category">Category</label>
+      <input id="category" name="category" value="{{ p.category or '' }}" required>
+      <label for="sequence">Sequence</label>
+      <input id="sequence" name="sequence" value="{{ p.sequence or '' }}">
+      <label for="cas_number">CAS number</label>
+      <input id="cas_number" name="cas_number" value="{{ p.cas_number or '' }}">
+      <label for="molecular_formula">Molecular formula</label>
+      <input id="molecular_formula" name="molecular_formula" value="{{ p.molecular_formula or '' }}">
+      <label for="molecular_weight">Molecular weight</label>
+      <input id="molecular_weight" name="molecular_weight" value="{{ p.molecular_weight or '' }}">
+    </div>
+    <div>
+      <label for="purity_spec">Purity specification</label>
+      <input id="purity_spec" name="purity_spec" value="{{ p.purity_spec or '≥95% (HPLC)' }}" required>
+      <label for="form">Form</label>
+      <input id="form" name="form" value="{{ p.form or 'Lyophilized powder' }}">
+      <label for="storage">Storage</label>
+      <input id="storage" name="storage" value="{{ p.storage or 'Store at -20 °C, desiccated' }}">
+      <label for="description">Description (research context only: no dosing, health or performance claims)</label>
+      <textarea id="description" name="description" rows="7" required>{{ p.description or '' }}</textarea>
+      <label class="checkbox"><input type="checkbox" name="data_verified" value="1"{% if p.data_verified %} checked{% endif %}> Technical data verified against a primary source</label>
+      <label class="checkbox"><input type="checkbox" name="active" value="1"{% if p.active %} checked{% endif %}> Listed in the catalog (requires verified data)</label>
+    </div>
+  </div>
+  <button class="btn" type="submit">{{ 'Save product' if pid else 'Create product' }}</button>
+</form>
+
+{% if pid %}
+<section class="section">
+  <h2>Sizes and pricing</h2>
+  {% if sizes %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">Size</th><th scope="col">SKU</th><th scope="col">Price (USD)</th><th scope="col">Max per order</th><th scope="col">Active</th><th scope="col"><span class="visually-hidden">Save</span></th></tr></thead>
+    <tbody>
+    {% for s in sizes %}
+      <tr>
+        <th scope="row">{{ s.size_label }}</th><td>{{ s.sku }}</td>
+        <td colspan="4">
+          <form method="post" action="{{ url_for('admin.size_update', size_id=s.id) }}" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label class="visually-hidden" for="price-{{ s.id }}">Price</label>
+            <input id="price-{{ s.id }}" name="price" inputmode="decimal" value="{{ '%.2f' % (s.price_cents / 100) }}" size="8">
+            <label class="visually-hidden" for="max-{{ s.id }}">Max per order</label>
+            <input id="max-{{ s.id }}" name="max_qty_per_order" type="number" min="1" value="{{ s.max_qty_per_order }}" class="qty">
+            <label class="checkbox"><input type="checkbox" name="active" value="1"{% if s.active %} checked{% endif %}> Active</label>
+            <button class="btn btn-small" type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin.size_add', product_id=pid) }}" class="inline-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="size_label">Size</label><input id="size_label" name="size_label" placeholder="5 mg" required size="8">
+    <label for="sku">SKU</label><input id="sku" name="sku" required size="12">
+    <label for="price">Price (USD)</label><input id="price" name="price" inputmode="decimal" required size="8">
+    <label for="max_qty_per_order">Max per order</label><input id="max_qty_per_order" name="max_qty_per_order" type="number" min="1" value="10" class="qty">
+    <button class="btn btn-small" type="submit">Add size</button>
+  </form>
+</section>
+
+<section class="section">
+  <h2>Lots and certificates of analysis</h2>
+  <p class="muted">A lot can be released to buyers only after its independent-lab CoA is attached.</p>
+  {% if lots %}
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">Lot</th><th scope="col">Manufactured</th><th scope="col">Purity</th><th scope="col">Lab</th><th scope="col">CoA</th><th scope="col">Released</th></tr></thead>
+    <tbody>
+    {% for l in lots %}
+      <tr>
+        <th scope="row">{{ l.lot_number }}</th><td>{{ l.manufactured_on or '—' }}</td><td>{{ l.purity_result }}</td><td>{{ l.test_lab }}</td>
+        <td>{% if l.coa_url %}<a href="{{ l.coa_url }}">View</a>{% else %}<span class="pill pill-flag">Missing</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.lot_release', lot_id=l.id) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="released" value="{{ 0 if l.released else 1 }}">
+            {{ 'Yes' if l.released else 'No' }}
+            <button class="link-button" type="submit">{{ 'Withdraw' if l.released else 'Release' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin.lot_add', product_id=pid) }}" class="form narrow">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h3>Add lot</h3>
+    <label for="lot_number">Lot number</label><input id="lot_number" name="lot_number" required>
+    <label for="manufactured_on">Manufactured on</label><input id="manufactured_on" name="manufactured_on" type="date">
+    <label for="purity_result">Purity result</label><input id="purity_result" name="purity_result" placeholder="98.7% (HPLC)" required>
+    <label for="test_lab">Independent testing lab</label><input id="test_lab" name="test_lab" required>
+    <label for="coa_url">CoA URL</label><input id="coa_url" name="coa_url" type="url" placeholder="https://">
+    <button class="btn btn-small" type="submit">Add lot</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

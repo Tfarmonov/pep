@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% macro field(name, label, type='text', required=true, autocomplete=None, note=None) %}
+  <label for="{{ name }}">{{ label }}{% if not required %} <span class="muted">(optional)</span>{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ f.get(name, '') }}"{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if required %} required{% endif %}>
+  {% if note %}<p class="field-note">{{ note }}</p>{% endif %}
+{% endmacro %}
+{% block content %}
+<section class="narrow wide-form">
+  <h1>Open a research account</h1>
+  <p class="lead">We sell only to verified research organizations. We review every application before ordering opens.</p>
+
+  {% if errors %}
+  <div class="alert alert-error" role="alert">
+    <p>Please fix the following:</p>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('auth.register') }}" class="form" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <fieldset>
+      <legend>You</legend>
+      {{ field('full_name', 'Full name', autocomplete='name') }}
+      {{ field('job_title', 'Job title', required=false, autocomplete='organization-title') }}
+      <label for="email">Work email</label>
+      <input id="email" name="email" type="email" autocomplete="email" value="{{ f.get('email', '') }}" required data-free-email-check>
+      <p class="field-note" id="free-email-note" hidden>Free email addresses slow down verification. Use your institutional email if you can.</p>
+      {{ field('phone', 'Work phone', type='tel', required=false, autocomplete='tel') }}
+      <label for="password">Password <span class="muted">(at least 12 characters)</span></label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="password_confirm">Confirm password</label>
+      <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="12" required>
+    </fieldset>
+
+    <fieldset>
+      <legend>Organization</legend>
+      {{ field('org_name', 'Organization name', autocomplete='organization') }}
+      <label for="org_type">Organization type</label>
+      <select id="org_type" name="org_type" required>
+        <option value="">Choose one</option>
+        {% for key, label in ORG_TYPES.items() %}<option value="{{ key }}"{% if f.get('org_type') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      {{ field('tax_id', 'Tax ID / EIN') }}
+      {{ field('website', 'Organization website', type='url', required=false) }}
+    </fieldset>
+
+    <fieldset>
+      <legend>Institutional shipping address</legend>
+      <p class="field-note">A physical institutional address. We do not ship to residences or PO boxes.</p>
+      {{ field('address_line1', 'Address', autocomplete='address-line1') }}
+      {{ field('address_line2', 'Building, room or lab', required=false, autocomplete='address-line2') }}
+      <div class="field-row">
+        <div>{{ field('city', 'City', autocomplete='address-level2') }}</div>
+        <div>{{ field('state', 'State', autocomplete='address-level1') }}</div>
+        <div>{{ field('postal_code', 'Postal code', autocomplete='postal-code') }}</div>
+      </div>
+      <label for="country">Country</label>
+      <select id="country" name="country"><option value="US" selected>United States</option></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Lab and research</legend>
+      {{ field('pi_name', 'Principal investigator or lab manager') }}
+      {{ field('pi_email', 'Their institutional email', type='email') }}
+      <label for="research_description">Describe the research these products are for</label>
+      <textarea id="research_description" name="research_description" rows="4" minlength="40" required>{{ f.get('research_description', '') }}</textarea>
+    </fieldset>
+
+    <fieldset class="attestation">
+      <legend>Research-use attestation</legend>
+      <ul class="checklist">{% for line in ATTESTATION_TEXT %}<li>{{ line }}</li>{% endfor %}</ul>
+      <label class="checkbox"><input type="checkbox" name="attest" value="yes" required data-enables="register-submit"> I am authorized to accept these terms for my organization, and I accept them.</label>
+    </fieldset>
+
+    <button class="btn" type="submit" id="register-submit">Submit application</button>
+  </form>
+</section>
+{% endblock %}

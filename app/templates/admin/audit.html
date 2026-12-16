@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="muted">Latest 200 entries. The log is append-only: verification decisions, orders and catalog changes.</p>
+{% include "admin/_audit_table.html" %}
+{% endblock %}

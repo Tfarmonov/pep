@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('public.home') }}">Home</a> / <span aria-current="page">Catalog</span></nav>
+<h1>Peptide catalog</h1>
+<p class="lead">Sequences, CAS numbers and purity specifications for every product.{% if not g.is_approved %} Pricing and ordering are available to verified research accounts.{% endif %}</p>
+
+<form class="filters" method="get" action="{{ url_for('public.catalog') }}" role="search">
+  <label for="q">Search by name, CAS number or sequence</label>
+  <input id="q" name="q" type="search" value="{{ q }}" maxlength="80">
+  <label for="category">Category</label>
+  <select id="category" name="category" data-autosubmit>
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}"{% if c == category %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-small" type="submit">Search</button>
+</form>
+
+{% if not products %}
+  <p>No products match that search. <a href="{{ url_for('public.catalog') }}">Clear filters</a></p>
+{% else %}
+<div class="table-wrap">
+<table class="data-table">
+  <caption class="visually-hidden">Products</caption>
+  <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">CAS number</th><th scope="col">Molecular weight</th><th scope="col">Purity</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('public.product', slug=p.slug) }}">{{ p.name }}</a></th>
+      <td>{{ p.category }}</td>
+      <td>{{ p.cas_number or '—' }}</td>
+      <td>{{ p.molecular_weight or '—' }}</td>
+      <td>{{ p.purity_spec }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

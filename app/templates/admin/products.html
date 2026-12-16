@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-head"><h1>Products and lots</h1><a class="btn" href="{{ url_for('admin.product_new') }}">New product</a></div>
+<div class="table-wrap">
+<table class="data-table">
+  <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Listed</th><th scope="col">Data verified</th><th scope="col" class="num">Sizes</th><th scope="col" class="num">Released lots</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('admin.product_edit', product_id=p.id) }}">{{ p.name }}</a></th>
+      <td>{{ p.category }}</td>
+      <td>{{ 'Yes' if p.active else 'No' }}</td>
+      <td>{% if p.data_verified %}Yes{% else %}<span class="pill pill-flag">No</span>{% endif %}</td>
+      <td class="num">{{ p.sizes }}</td>
+      <td class="num">{{ p.released_lots }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No products yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
