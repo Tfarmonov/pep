@@ -71,3 +71,20 @@ not exist, then runs gunicorn.
 **Free plan limits:** no persistent disk, so the SQLite database resets on every deploy or restart (sign-ups and orders
 are lost; the sample catalog and admin come back). For real use, move to a paid plan with a disk (see the comment in
 `render.yaml`) or a managed Postgres database.
+
+## Deploy on Vercel (demo hosting)
+
+`api/index.py` and `vercel.json` let Vercel run the Flask app as a Python serverless function. On vercel.com choose
+**Add New → Project**, import this repo (framework preset: Other), and add these environment variables before deploying:
+
+| Variable | What to enter |
+| --- | --- |
+| `SECRET_KEY` | A long random string (e.g. from a password manager), kept private |
+| `ADMIN_EMAIL` | Your admin sign-in email |
+| `ADMIN_PASSWORD` | A strong password, 12+ characters (never commit it) |
+| `DEMO_BUYER_PASSWORD` | Optional: password for the sample buyer `buyer@demo-lab.example` |
+| `BASE_URL` | The site URL Vercel gives you, e.g. `https://pep-xxxx.vercel.app` |
+
+**Limits:** Vercel has no persistent disk. The SQLite database lives in `/tmp` and is rebuilt with the sample catalog and
+admin account whenever a new instance starts, so sign-ups and orders do not last and may not appear across requests.
+Use it for demos only; real use needs a hosted database (e.g. Postgres) or a host with a disk.
