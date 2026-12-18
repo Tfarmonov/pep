@@ -50,6 +50,9 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 ## Session log
 Newest first.
 
+### 2026-12-18 (Vercel crash fix)
+- First Vercel deploy failed at runtime (FUNCTION_INVOCATION_FAILED): `create_app` created `instance/` inside the read-only code directory. Removed that line (the folder was unused); reproduced the crash and the fix on a read-only copy as a non-root user.
+
 ### 2026-12-18 (Vercel)
 - Asked: "now set it up" (Render), then "lets just use vercel".
 - Render could not be set up from the session (no connector; API key form unavailable). Created a personal cloud environment "pep" for this repo (owner approved).
@@ -95,6 +98,7 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-18 | `app/__init__.py` | Removed unused `instance/` mkdir (crashed on Vercel's read-only filesystem) |
 | 2026-12-18 | `api/index.py`, `vercel.json`, `.vercelignore` | Created: Vercel deployment |
 | 2026-12-18 | `README.md` | Vercel deploy steps |
 | 2026-12-18 | `render.yaml` | Created: Render Blueprint |

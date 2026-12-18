@@ -129,5 +129,4 @@ def create_app(test_config: dict | None = None) -> Flask:
     from .seed import register_cli
     register_cli(app)
 
-    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     return app
