@@ -1,29 +1,26 @@
 {% extends "layout.html" %}
 {% block content %}
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('public.home') }}">Home</a> / <span aria-current="page">Catalog</span></nav>
-<span class="eyebrow">Catalog</span>
-<h1>Peptide catalog</h1>
+<p class="mono-label">The catalog</p>
+<h1>Research compounds</h1>
 <p class="lead">Sequences, CAS numbers and purity specifications for every product.{% if not g.is_approved %} Pricing and ordering are available to verified research accounts.{% endif %}</p>
 
-<form class="filters" method="get" action="{{ url_for('public.catalog') }}" role="search">
-  <div class="filter-field">
-    <label for="q">Search name, CAS number or sequence</label>
-    <input id="q" name="q" type="search" value="{{ q }}" maxlength="80" placeholder="Search compound or CAS">
-  </div>
-  <div class="filter-field">
-    <label for="category">Category</label>
-    <select id="category" name="category" data-autosubmit>
-      <option value="">All categories</option>
-      {% for c in categories %}<option value="{{ c }}"{% if c == category %} selected{% endif %}>{{ c }}</option>{% endfor %}
-    </select>
-  </div>
-  <button class="btn" type="submit">Search</button>
-</form>
+<div class="catalog-tools">
+  <nav class="pills" aria-label="Categories">
+    <a href="{{ url_for('public.catalog', q=q or None) }}"{% if not category %} aria-current="page"{% endif %}>All compounds</a>
+    {% for c in categories %}<a href="{{ url_for('public.catalog', category=c, q=q or None) }}"{% if c == category %} aria-current="page"{% endif %}>{{ c }}</a>{% endfor %}
+  </nav>
+  <form class="search-pill" method="get" action="{{ url_for('public.catalog') }}" role="search">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <label class="visually-hidden" for="q">Search compounds, CAS or SKU</label>
+    <span class="input-icon">{{ icons.search }}<input id="q" name="q" type="search" value="{{ q }}" maxlength="80" placeholder="Search compounds, CAS or SKU"></span>
+  </form>
+</div>
 
 {% if not products %}
   <p>No products match that search. <a href="{{ url_for('public.catalog') }}">Clear filters</a></p>
 {% else %}
-<p class="muted small">{{ products|length }} product{{ '' if products|length == 1 else 's' }}</p>
+<p class="mono-label count">{{ products|length }} compound{{ '' if products|length == 1 else 's' }}</p>
 <ul class="product-grid">
   {% for p in products %}{% include "pages/_product_card.html" %}{% endfor %}
 </ul>

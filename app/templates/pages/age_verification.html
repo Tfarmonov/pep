@@ -1,25 +1,36 @@
 {% extends "layout.html" %}
 {% block content %}
-<section class="age-gate">
-  <div class="age-card">
-    {% if denied %}
-      <span class="eyebrow">Access restricted</span>
-      <h1>Sorry, you can't enter this site</h1>
-      <p class="lead">You must be {{ min_age }} or older to use {{ site_name }}.</p>
-    {% else %}
-      <span class="eyebrow">Age verification</span>
-      <h1>Are you {{ min_age }} or older?</h1>
-      <p class="lead">Enter your date of birth to continue. This site is for adults {{ min_age }} and over working in research.</p>
-      {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
-      <form method="post" action="{{ url_for('age.verify') }}" class="form age-form" novalidate>
-        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-        <input type="hidden" name="next" value="{{ next_url }}">
-        <p id="dob-label" class="dob-legend">Date of birth</p>
-        {% include "pages/_birthday_fields.html" %}
-        <button class="btn btn-block" type="submit">Verify and enter</button>
-      </form>
-      <p class="muted small">By entering you confirm the date above is true and you accept our <a href="{{ url_for('public.terms') }}">terms of sale</a>. Products are for laboratory research only and are not for human or veterinary use.</p>
-    {% endif %}
+<div class="gate-backdrop" aria-hidden="true">{% include "pages/_vials.html" %}</div>
+<section class="gate" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <div class="gate-head">
+      <p class="gate-brand"><span class="gate-mark"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 9.5v13M21 9.5v13M11 16h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>{{ site_name }}</p>
+      {% if denied %}
+      <h1 id="gate-title">Access restricted</h1>
+      {% else %}
+      <h1 id="gate-title">Age verification</h1>
+      {% endif %}
+      <p class="mono-label">{{ shield }}{{ min_age }}+ only · in vitro research use only</p>
+    </div>
+    <div class="gate-body">
+      {% if denied %}
+        <p class="lead">Sorry, you can't enter. You must be {{ min_age }} or older to use {{ site_name }}. Access is closed for this browser session.</p>
+      {% else %}
+        <p class="lead">This site supplies research compounds strictly for in vitro laboratory use, not for human or veterinary consumption. Enter your date of birth to confirm you are at least {{ min_age }}.</p>
+        {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" action="{{ url_for('age.verify') }}" class="gate-form" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <fieldset class="dob-box">
+            <legend id="dob-label">Date of birth</legend>
+            {% include "pages/_birthday_fields.html" %}
+          </fieldset>
+          <button class="btn btn-purple btn-block" type="submit">Verify and enter {{ icons.arrow }}</button>
+        </form>
+        <p class="gate-exit"><a href="https://www.google.com/" rel="noopener">Under {{ min_age }}? Exit</a></p>
+      {% endif %}
+      <p class="gate-legal">Products are not for human or veterinary use, are not for use in diagnostic procedures, and have not been evaluated by the U.S. Food and Drug Administration. By entering you agree to our <a href="{{ url_for('public.terms') }}">terms of sale</a> and <a href="{{ url_for('public.research_use') }}">research-use policy</a>.</p>
+    </div>
   </div>
 </section>
 {% endblock %}

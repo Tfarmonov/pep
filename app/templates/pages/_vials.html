@@ -1,0 +1,15 @@
+{# Decorative vial illustration (inline SVG, no external images). #}
+<svg class="vials" viewBox="0 0 520 260" aria-hidden="true">
+  <defs>
+    <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#b9bcc6"/><stop offset=".5" stop-color="#f1f2f6"/><stop offset="1" stop-color="#a3a7b3"/></linearGradient>
+  </defs>
+  {% for x in [70, 200, 330] %}
+  <g transform="translate({{ x }} 30)">
+    <rect x="18" y="0" width="84" height="46" rx="8" fill="url(#cap)"/>
+    <rect x="26" y="44" width="68" height="18" fill="#c7cad3"/>
+    <path d="M22 62h76v10c14 4 18 12 18 26v118c0 10-8 18-18 18H22c-10 0-18-8-18-18V98c0-14 4-22 18-26z" fill="url(#glass)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+    <path d="M12 200h96v14c0 8-6 14-14 14H26c-8 0-14-6-14-14z" fill="#fff" opacity=".85"/>
+  </g>
+  {% endfor %}
+</svg>

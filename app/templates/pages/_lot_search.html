@@ -1,0 +1,5 @@
+<form class="lot-search" method="get" action="{{ url_for('public.verify_lot') }}" role="search">
+  <label class="visually-hidden" for="lot">Lot number</label>
+  <span class="input-icon">{{ icons.search }}<input id="lot" name="lot" value="{{ lot_no or '' }}" placeholder="e.g. SAMPLE-SP-0001" maxlength="40" autocomplete="off" spellcheck="false" required></span>
+  <button class="btn btn-purple" type="submit">Verify</button>
+</form>

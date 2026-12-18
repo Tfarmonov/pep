@@ -13,7 +13,7 @@
   <meta property="og:type" content="{{ meta.og_type }}">
   {% if meta.canonical %}<meta property="og:url" content="{{ meta.canonical }}">{% endif %}
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#120e26">
+  <meta name="theme-color" content="#f9f9fb">
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
   {% for ld in meta.jsonld %}
@@ -21,40 +21,44 @@
   {% endfor %}
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 </head>
-<body{% if request.blueprint == 'admin' %} class="is-admin"{% endif %}>
+<body class="{% if request.blueprint == 'admin' %}is-admin{% endif %}{% if request.endpoint == 'age.verify' %} is-gate{% endif %}">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="ruo-banner" role="note">
-    <strong>Research use only</strong> Not for human or veterinary use. Sold only to verified research organizations.
-  </div>
+  {% set mark %}<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 9.5v13M21 9.5v13M11 16h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{% endset %}
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{{ url_for('public.home') }}"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7c4dff"/><circle cx="10" cy="16" r="4" fill="#fff"/><circle cx="22" cy="16" r="4" fill="#fff"/><rect x="13" y="14.6" width="6" height="2.8" fill="#fff"/></svg>{{ site_name }}</a>
+      <a class="brand" href="{{ url_for('public.home') }}">{{ mark }}<span class="brand-text"><span class="brand-name">{{ site_name }}</span><span class="brand-sub">Research supply</span></span></a>
       {% if request.endpoint != 'age.verify' %}
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
-        <a href="{{ url_for('public.catalog') }}"{% if current_path.startswith('/catalog') or current_path.startswith('/products') %} aria-current="page"{% endif %}>Catalog</a>
-        <a href="{{ url_for('public.research_use') }}"{% if current_path == '/research-use-policy' %} aria-current="page"{% endif %}>Research-use policy</a>
-        <a href="{{ url_for('public.about') }}"{% if current_path == '/about' %} aria-current="page"{% endif %}>About</a>
-        {% if g.user %}
-          {% if g.is_admin %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
-          {% if g.org %}<a href="{{ url_for('account.dashboard') }}">Account</a>{% endif %}
-          {% if g.is_approved %}<a href="{{ url_for('account.cart') }}" class="cart-link">Cart <span class="badge" aria-label="{{ g.cart_count }} items">{{ g.cart_count }}</span></a>{% endif %}
-          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
-            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-            <button type="submit" class="link-button">Sign out</button>
-          </form>
-        {% else %}
-          <a href="{{ url_for('auth.login') }}">Sign in</a>
-          <a href="{{ url_for('auth.register') }}" class="btn btn-small">Open an account</a>
-        {% endif %}
+        <div class="nav-links">
+          <a href="{{ url_for('public.catalog') }}"{% if current_path.startswith('/catalog') or current_path.startswith('/products') %} aria-current="page"{% endif %}>Catalog</a>
+          <a href="{{ url_for('public.verify_lot') }}"{% if current_path == '/verify' %} aria-current="page"{% endif %}>Verification</a>
+          <a href="{{ url_for('public.research_use') }}"{% if current_path == '/research-use-policy' %} aria-current="page"{% endif %}>Research use</a>
+          <a href="{{ url_for('public.about') }}"{% if current_path == '/about' %} aria-current="page"{% endif %}>About</a>
+        </div>
+        <div class="nav-actions">
+          <span class="chip chip-ruo">{{ shield }}Research use only</span>
+          {% if g.user %}
+            {% if g.is_admin %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
+            {% if g.org %}<a href="{{ url_for('account.dashboard') }}">Account</a>{% endif %}
+            <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button">Sign out</button>
+            </form>
+            {% if g.is_approved %}<a href="{{ url_for('account.cart') }}" class="btn btn-dark btn-small cart-link">Cart <span class="badge" aria-label="{{ g.cart_count }} items">{{ g.cart_count }}</span></a>{% endif %}
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Sign in</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-dark btn-small">Open an account</a>
+          {% endif %}
+        </div>
       </nav>
       {% endif %}
     </div>
   </header>
 
-  <main id="main" class="wrap main">
+  <main id="main" class="main{% if request.endpoint not in ('public.home', 'age.verify') %} wrap{% endif %}">
     {% if request.blueprint == 'admin' %}
     <nav class="admin-nav" aria-label="Admin">
       {% for key, endpoint, text in [('dashboard', 'admin.dashboard', 'Dashboard'), ('organizations', 'admin.organizations', 'Account verification'), ('orders', 'admin.orders', 'Orders'), ('products', 'admin.products', 'Products and lots'), ('audit', 'admin.audit_log', 'Audit log')] %}
@@ -63,27 +67,44 @@
     </nav>
     {% endif %}
 
+    {% if request.endpoint != 'public.home' %}
     {% for category, message in get_flashed_messages(with_categories=true) %}
       <div class="alert alert-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
     {% endfor %}
+    {% endif %}
 
     {% block content %}{% endblock %}
   </main>
 
+  {% if request.endpoint != 'age.verify' %}
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        <p class="brand-small">{{ site_name }}</p>
-        <p class="muted">Characterized peptides for in vitro and non-clinical laboratory research. All products are for research use only and are not for human or veterinary use, diagnostic use, or use as drugs, food, cosmetics or supplements.</p>
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="{{ url_for('public.home') }}">{{ mark }}<span class="brand-name">{{ site_name }}</span></a>
+        <p>Characterized peptides for in vitro and non-clinical laboratory research, documented lot by lot.</p>
       </div>
-      <nav aria-label="Footer">
-        <a href="{{ url_for('public.catalog') }}">Catalog</a>
+      <nav aria-label="Catalog links">
+        <p class="footer-head">Catalog</p>
+        <a href="{{ url_for('public.catalog') }}">All compounds</a>
+        <a href="{{ url_for('public.verify_lot') }}">Verify a lot</a>
+        {% if g.is_approved %}<a href="{{ url_for('account.documents') }}">Certificates of analysis</a>{% endif %}
+      </nav>
+      <nav aria-label="Company links">
+        <p class="footer-head">Company</p>
+        <a href="{{ url_for('public.about') }}">About</a>
         <a href="{{ url_for('public.research_use') }}">Research-use policy</a>
         <a href="{{ url_for('public.terms') }}">Terms of sale</a>
-        <a href="{{ url_for('public.about') }}">About</a>
+      </nav>
+      <nav aria-label="Account links">
+        <p class="footer-head">Account</p>
+        {% if g.user %}<a href="{{ url_for('account.dashboard') if g.org else url_for('admin.dashboard') }}">Your account</a>{% else %}<a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.register') }}">Open a research account</a>{% endif %}
       </nav>
     </div>
-    <p class="wrap muted small">&copy; {{ year }} {{ site_name }}</p>
+    <div class="wrap footer-legal">
+      <p>All products are sold for in vitro and non-clinical laboratory research only. They are not for human or veterinary use, not for diagnostic use, and not for use as drugs, food, cosmetics or supplements. They have not been evaluated by the U.S. Food and Drug Administration. Nothing on this site is medical advice. You must be 21 or older to use this site, and we sell only to verified research organizations.</p>
+      <p class="mono-label">&copy; {{ year }} {{ site_name }}</p>
+    </div>
   </footer>
+  {% endif %}
 </body>
 </html>

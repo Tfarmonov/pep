@@ -4,19 +4,17 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Current state
 - Compliance research done; full plan in the living doc (https://claude.ai/artifact/WeGfvuHTwprq5DJtaGcL88) with a summary in `docs/compliance-plan.md`.
-- Website built in Python/Flask (`app/`): registration with attestation, admin account verification, gated pricing, cart, checkout (PO plus invoice, attestation on every order), order review queue, products, lots and CoA, audit log, SEO (meta, JSON-LD, sitemap, robots). 24 tests pass (`pytest`); a browser smoke test showed no console errors.
-- UI restyled (2026-12-16) to a dark violet theme using gentlemanaminos.com as a visual reference only (colors, type, pill buttons, glass cards). No name, logo, images or copy taken. Fonts self-hosted in `app/static/fonts` (Archivo, Poppins, IBM Plex Mono; SIL OFL).
+- Website built in Python/Flask (`app/`): registration with attestation, admin account verification, gated pricing, cart, checkout (PO plus invoice, attestation on every order), order review queue, products, lots and CoA, audit log, SEO (meta, JSON-LD, sitemap, robots). 34 tests pass (`pytest`); a browser smoke test showed no console errors.
+- UI restyled again (2026-12-18) to a light "lab reference" theme using clearhelix.foundable.app as a visual reference only (off-white background, deep purple #4a2a7c, black pill buttons, mono uppercase labels, white cards, purple-header age modal). No name, logo, images or copy taken. Fonts self-hosted in `app/static/fonts` (Inter, JetBrains Mono; SIL OFL). Replaces the 2026-12-16 dark theme.
+- Public lot lookup at `/verify?lot=...` shows a released lot's test results.
 - Age gate (2026-12-18): every page except the age page, terms, research-use policy, robots and sitemap redirects to `/age-verification` until the visitor enters a birthday showing 21+. Under-21 is blocked for the browser session. Registration requires a date of birth (21+), stored in `users.date_of_birth`. Self-declared, not ID verification.
 - Seed catalog is SAMPLE data (6 peptides; CAS numbers, molecular weights and prices unverified, `data_verified = 0`).
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
-- Clickable static preview (sample data, simulated forms): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner).
+- Clickable static demo (sample data, simulated forms, opens on the age gate): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner). Has a demo admin sign-in (given to the owner in chat, not stored here); it is a client-side check in a static page, not real security, and not an account in any real database.
 
 ## Key decisions
 | Date | Decision | Why |
 | --- | --- | --- |
-| 2026-12-18 | `app/age.py`, `pages/age_verification.html`, `pages/_birthday_fields.html`, `tests/test_age.py` | Created: age gate |
-| 2026-12-18 | `app/schema.sql`, `app/db.py`, `app/compliance.py`, `app/auth.py`, `app/security.py`, `app/__init__.py`, `layout.html`, `register.html`, `site.css`, `tests/conftest.py` | Date of birth, migration, gate wiring |
-| 2026-12-18 | `PROJECT_MEMORY.md` | Recorded GitHub push, public repo, preview link |
 | 2026-12-15 | Business model: B2B research supplier to verified labs, not a consumer store | FDA's 2026 warning letters targeted consumer "research peptide" sellers despite RUO disclaimers |
 | 2026-12-15 | Compounder supply only after counsel confirms peptide eligibility | 503A bulks-list status of many peptides is still unsettled |
 | 2026-12-16 | Repo should be private | Compliance notes are internal planning |
@@ -26,6 +24,8 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-16 | No card payments; PO + invoice (ACH/wire) only; every order manually reviewed | Compliance plan: processors restrict peptides; manual review limits diversion |
 | 2026-12-16 | Borrow only the reference site's visual style, not its consumer patterns (public prices, sale banners, reconstitution solution, add-to-cart for anyone) | Those patterns conflict with the B2B compliance plan |
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
+| 2026-12-18 | UI reference switched to clearhelix.foundable.app (style only) | Owner's request |
+| 2026-12-18 | Age gate is a server-side redirect styled as a modal, not a client-side overlay | Content is not sent to visitors who have not passed the gate |
 
 ## Open questions / next steps
 - [ ] Age gate blocks search engines from indexing gated pages (SEO trade-off); decide if that is acceptable
@@ -43,6 +43,11 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-18 (light restyle and demo)
+- Asked: match the UI to clearhelix.foundable.app; then "set the website so that I can demo it, give me an admin login".
+- Done: rewrote `site.css` (light theme), layout, home, catalog, product card, product page and the age modal; new Inter/JetBrains Mono fonts; `/verify` lot lookup; tests now 34. Rebuilt the static demo artifact so it opens on the age gate and has a demo admin sign-in.
+- Correction: three change-log rows had been placed in the Key decisions table on 2026-12-18; moved to the Change log.
 
 ### 2026-12-18 (age verification)
 - Asked: login plus an age verification page (21+, enter birthday); restyle to match clearhelix.foundable.app.
@@ -75,6 +80,14 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-18 | `app/static/css/site.css`, `layout.html`, `pages/home.html`, `pages/catalog.html`, `pages/product.html`, `pages/age_verification.html` | Rewritten for the light theme |
+| 2026-12-18 | `pages/_product_card.html`, `pages/_vials.html`, `pages/_lot_search.html`, `pages/verify.html` | Created |
+| 2026-12-18 | `app/public.py`, `app/__init__.py` | `/verify` route, card/lot queries, inline SVG icons |
+| 2026-12-18 | `app/static/fonts/*` | Inter + JetBrains Mono added; Archivo, Poppins, IBM Plex Mono removed |
+| 2026-12-18 | `tests/test_public.py` | Created: `/verify` test |
+| 2026-12-18 | `app/age.py`, `pages/age_verification.html`, `pages/_birthday_fields.html`, `tests/test_age.py` | Created: age gate |
+| 2026-12-18 | `app/schema.sql`, `app/db.py`, `app/compliance.py`, `app/auth.py`, `app/security.py`, `app/__init__.py`, `layout.html`, `register.html`, `site.css`, `tests/conftest.py` | Date of birth, migration, gate wiring |
+| 2026-12-18 | `PROJECT_MEMORY.md` | Recorded GitHub push, public repo, preview link |
 | 2026-12-16 | `app/static/css/site.css`, `app/static/fonts/` | Dark theme; self-hosted fonts |
 | 2026-12-16 | `app/templates/layout.html`, `pages/home.html`, `pages/catalog.html`, `pages/product.html`, `pages/_product_card.html` | Restyled header, hero, catalog cards, product chips |
 | 2026-12-16 | `app/public.py` | Home shows latest released lots and product count; catalog passes sequences |

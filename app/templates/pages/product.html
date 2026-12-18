@@ -9,14 +9,13 @@
 <article class="product">
   <header>
     <div class="chip-row">
-      {% if lots %}<span class="chip chip-light chip-dot">{{ lots|length }} released lot{{ '' if lots|length == 1 else 's' }}</span>{% endif %}
-      <span class="chip">{{ p.purity_spec }}</span>
-      <a class="chip chip-accent" href="#lots-heading">Lot CoAs</a>
+      <span class="tag">{{ p.category }}</span>
+      {% if lots %}<span class="tag tag-ok">{{ lots|length }} released lot{{ '' if lots|length == 1 else 's' }}</span>{% else %}<span class="tag tag-warn">Awaiting lot</span>{% endif %}
+      <span class="tag">{{ p.purity_spec }}</span>
     </div>
-    <p class="card-category" product-category>{{ p.category }}</p>
     <h1>{{ p.name }}</h1>
-    {% if p.cas_number %}<p class="mono muted">CAS {{ p.cas_number }}</p>{% endif %}
-    <p class="ruo-label">For research use only. Not for human or veterinary use.</p>
+    <p class="mono-label">{% if p.cas_number %}CAS {{ p.cas_number }} · {% endif %}{{ p.form }}</p>
+    <p class="ruo-label">{{ shield }}For research use only. Not for human or veterinary use.</p>
   </header>
 
   <div class="product-layout">

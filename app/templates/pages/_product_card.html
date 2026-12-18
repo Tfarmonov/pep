@@ -1,9 +1,19 @@
 <li class="product-card">
-  <a href="{{ url_for('public.product', slug=p.slug) }}">
-    <span class="card-visual" aria-hidden="true">{{ (p.sequence or p.name)[:42] }}{% if p.sequence and p.sequence|length > 42 %}…{% endif %}</span>
-    <span class="card-category">{{ p.category }}</span>
-    <span class="card-title">{{ p.name }}</span>
-    <span class="card-meta">{% if p.cas_number %}CAS {{ p.cas_number }} · {% endif %}{{ p.purity_spec }}</span>
-    <span class="card-foot">{{ 'View sizes and pricing' if g.is_approved else 'Specifications and lots' }}</span>
+  <div class="card-top">
+    <span class="tag">{{ p.category }}</span>
+    {% if p.released_lots %}<span class="tag tag-ok">Lot released</span>{% else %}<span class="tag tag-warn">Awaiting lot</span>{% endif %}
+  </div>
+  <a class="card-visual" href="{{ url_for('public.product', slug=p.slug) }}" tabindex="-1" aria-hidden="true">
+    <span class="seq">{{ (p.sequence or p.name)[:48] }}{% if p.sequence and p.sequence|length > 48 %}…{% endif %}</span>
   </a>
+  <div class="card-title-row">
+    <h3 class="card-title"><a href="{{ url_for('public.product', slug=p.slug) }}">{{ p.name }}</a></h3>
+    {% if g.is_approved and p.from_cents is not none %}<span class="card-price">{{ 'from ' if p.size_labels and '/' in p.size_labels else '' }}{{ money(p.from_cents) }}</span>{% endif %}
+  </div>
+  <p class="mono-label">{% if p.sku %}{{ p.sku }} · {% endif %}{{ p.size_labels or p.form }}</p>
+  {% if p.description %}<p class="card-desc">{{ p.description[:120] }}{% if p.description|length > 120 %}…{% endif %}</p>{% endif %}
+  <div class="card-foot">
+    <span class="mono-label">Research use only</span>
+    <a href="{{ url_for('public.product', slug=p.slug) }}">Spec sheet</a>
+  </div>
 </li>

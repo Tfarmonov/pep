@@ -62,9 +62,27 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.before_request(age.require_age)
     app.after_request(security.security_headers)
 
+    from markupsafe import Markup
+
+    def _icon(path):
+        return Markup('<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" '
+                      f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{path}</svg>')
+
+    icons = {
+        "shield": _icon('<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/>'),
+        "arrow": _icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+        "search": _icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+        "check": _icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+        "flask": _icon('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>'),
+        "doc": _icon('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
+        "box": _icon('<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>'),
+    }
+
     @app.context_processor
     def template_globals():
         return {
+            "icons": icons,
+            "shield": icons["shield"],
             "csrf_token": security.csrf_token,
             "money": money,
             "ORG_TYPES": compliance.ORG_TYPES,

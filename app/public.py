@@ -26,21 +26,44 @@ FAQ = [
 ]
 
 
+CARD_SQL = """
+    SELECT p.slug, p.name, p.category, p.purity_spec, p.cas_number, p.molecular_weight, p.sequence, p.description,
+           p.form,
+           (SELECT MIN(price_cents) FROM product_sizes s WHERE s.product_id = p.id AND s.active = 1) AS from_cents,
+           (SELECT GROUP_CONCAT(size_label, ' / ') FROM product_sizes s WHERE s.product_id = p.id AND s.active = 1)
+               AS size_labels,
+           (SELECT MIN(sku) FROM product_sizes s WHERE s.product_id = p.id AND s.active = 1) AS sku,
+           (SELECT COUNT(*) FROM lots l WHERE l.product_id = p.id AND l.released = 1) AS released_lots
+    FROM products p WHERE {where} ORDER BY p.name {limit}"""
+
+LOT_SQL = """SELECT l.lot_number, l.manufactured_on, l.purity_result, l.test_lab, l.coa_url, p.name, p.slug,
+                    p.purity_spec FROM lots l JOIN products p ON p.id = l.product_id
+             WHERE l.released = 1 AND p.active = 1"""
+
+
 @bp.get("/")
 def home():
-    featured = get_db().execute(
-        "SELECT slug, name, category, purity_spec, cas_number, sequence FROM products WHERE active = 1 "
-        "ORDER BY name LIMIT 6"
-    ).fetchall()
-    latest_lots = get_db().execute(
-        "SELECT l.lot_number, l.purity_result, l.test_lab, p.name, p.slug FROM lots l "
-        "JOIN products p ON p.id = l.product_id WHERE l.released = 1 AND p.active = 1 "
-        "ORDER BY l.created_at DESC, l.id DESC LIMIT 2"
-    ).fetchall()
-    product_count = get_db().execute("SELECT COUNT(*) FROM products WHERE active = 1").fetchone()[0]
-    meta = seo.page_meta(path="/", jsonld=[seo.organization_ld(), seo.website_ld()])
-    return render_template("pages/home.html", meta=meta, featured=featured, latest_lots=latest_lots,
-                           product_count=product_count)
+    db = get_db()
+    featured = db.execute(CARD_SQL.format(where="p.active = 1", limit="LIMIT 6")).fetchall()
+    latest = db.execute(LOT_SQL + " ORDER BY l.created_at DESC, l.id DESC LIMIT 1").fetchone()
+    stats = {
+        "products": db.execute("SELECT COUNT(*) FROM products WHERE active = 1").fetchone()[0],
+        "lots": db.execute("SELECT COUNT(*) FROM lots l JOIN products p ON p.id = l.product_id "
+                           "WHERE l.released = 1 AND p.active = 1").fetchone()[0],
+    }
+    meta = seo.page_meta(path="/", jsonld=[seo.organization_ld(), seo.website_ld(), seo.faq_ld(FAQ)])
+    return render_template("pages/home.html", meta=meta, featured=featured, latest=latest, stats=stats, faq=FAQ)
+
+
+@bp.get("/verify")
+def verify_lot():
+    """Look up a released lot by the number printed on the vial."""
+    lot_no = request.args.get("lot", "").strip().upper()[:40]
+    lot = get_db().execute(LOT_SQL + " AND UPPER(l.lot_number) = ?", (lot_no,)).fetchone() if lot_no else None
+    meta = seo.page_meta(title="Verify a lot", path="/verify", noindex=bool(lot_no),
+                         description="Look up a released lot by the number printed on the vial to see its "
+                                     "independent purity and identity results.")
+    return render_template("pages/verify.html", meta=meta, lot_no=lot_no, lot=lot), (404 if lot_no and not lot else 200)
 
 
 @bp.get("/catalog")
@@ -48,17 +71,15 @@ def catalog():
     db = get_db()
     q = request.args.get("q", "").strip()[:80]
     category = request.args.get("category", "").strip()[:60]
-    where, params = ["active = 1"], []
+    where, params = ["p.active = 1"], []
     if q:
-        where.append("(name LIKE ? OR cas_number LIKE ? OR sequence LIKE ?)")
-        params += [f"%{q}%"] * 3
+        where.append("(p.name LIKE ? OR p.cas_number LIKE ? OR p.sequence LIKE ? OR EXISTS "
+                     "(SELECT 1 FROM product_sizes s WHERE s.product_id = p.id AND s.sku LIKE ?))")
+        params += [f"%{q}%"] * 4
     if category:
-        where.append("category = ?")
+        where.append("p.category = ?")
         params.append(category)
-    products = db.execute(
-        f"SELECT slug, name, category, purity_spec, cas_number, molecular_weight, sequence FROM products "
-        f"WHERE {' AND '.join(where)} ORDER BY name", params,
-    ).fetchall()
+    products = db.execute(CARD_SQL.format(where=" AND ".join(where), limit=""), params).fetchall()
     categories = [r[0] for r in db.execute("SELECT DISTINCT category FROM products WHERE active = 1 ORDER BY category")]
     filtered = bool(q or category)
     jsonld = [seo.breadcrumb_ld([("Home", "/"), ("Catalog", "/catalog")])]
@@ -135,7 +156,7 @@ def robots():
 @bp.get("/sitemap.xml")
 def sitemap():
     base = seo.base_url()
-    urls = [("/", None, "1.0"), ("/catalog", None, "0.9"), ("/research-use-policy", None, "0.6"),
+    urls = [("/", None, "1.0"), ("/catalog", None, "0.9"), ("/verify", None, "0.5"), ("/research-use-policy", None, "0.6"),
             ("/about", None, "0.4"), ("/terms", None, "0.3")]
     for row in get_db().execute("SELECT slug, updated_at FROM products WHERE active = 1"):
         urls.append((f"/products/{row['slug']}", row["updated_at"][:10], "0.8"))
