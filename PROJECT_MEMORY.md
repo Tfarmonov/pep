@@ -7,21 +7,25 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Website built in Python/Flask (`app/`): registration with attestation, admin account verification, gated pricing, cart, checkout (PO plus invoice, attestation on every order), order review queue, products, lots and CoA, audit log, SEO (meta, JSON-LD, sitemap, robots). 24 tests pass (`pytest`); a browser smoke test showed no console errors.
 - UI restyled (2026-12-16) to a dark violet theme using gentlemanaminos.com as a visual reference only (colors, type, pill buttons, glass cards). No name, logo, images or copy taken. Fonts self-hosted in `app/static/fonts` (Archivo, Poppins, IBM Plex Mono; SIL OFL).
 - Seed catalog is SAMPLE data (6 peptides; CAS numbers, molecular weights and prices unverified, `data_verified = 0`).
-- Repo scaffolded locally. Not yet pushed: GitHub repo `pep` still needs to be created by the owner (the Claude session could not create repos).
+- Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
+- Clickable static preview (sample data, simulated forms): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner).
 
 ## Key decisions
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-18 | `PROJECT_MEMORY.md` | Recorded GitHub push, public repo, preview link |
 | 2026-12-15 | Business model: B2B research supplier to verified labs, not a consumer store | FDA's 2026 warning letters targeted consumer "research peptide" sellers despite RUO disclaimers |
 | 2026-12-15 | Compounder supply only after counsel confirms peptide eligibility | 503A bulks-list status of many peptides is still unsettled |
 | 2026-12-16 | Repo should be private | Compliance notes are internal planning |
+| 2026-12-18 | Owner created the repo as **public** (supersedes the row above) | Owner's choice; contents were checked for secrets before the first push |
 | 2026-12-16 | Website stack: Python 3.13 + Flask, Jinja2, SQLite, plain CSS, minimal JS | Owner asked for Python instead of the first Node.js draft |
 | 2026-12-16 | No card payments; PO + invoice (ACH/wire) only; every order manually reviewed | Compliance plan: processors restrict peptides; manual review limits diversion |
 | 2026-12-16 | Borrow only the reference site's visual style, not its consumer patterns (public prices, sale banners, reconstitution solution, add-to-cart for anyone) | Those patterns conflict with the B2B compliance plan |
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
 
 ## Open questions / next steps
-- [ ] Owner creates the empty GitHub repo `pep` (private), connects GitHub to Claude, then push
+- [ ] Decide whether the repo stays public (compliance notes and memory file are visible to anyone)
+- [ ] Pick a host (e.g. Render, Railway, Fly.io) for a live working version
 - [ ] Verify or replace sample catalog data, then set `data_verified`; real CoAs from an independent lab
 - [ ] Choose the real company name, domain and contact details (`SITE_NAME`, `BASE_URL`)
 - [ ] Before launch: Postgres or managed DB, email notifications (order received/approved), password reset, gunicorn + HTTPS hosting, backups, attorney review of terms and the research-use policy
@@ -33,6 +37,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-18
+- Asked: where the project is stored; spin up a working model; then push to the new GitHub repo.
+- Done: built a clickable static preview of 57 pages (visitor, buyer, admin views) from the real app and saved it as a private artifact. Connected the local repo to Tfarmonov/pep, rebased local commits onto its initial README commit, pushed to `main`.
 
 ### 2026-12-16 (UI restyle)
 - Asked: use gentlemanaminos.com as a UI reference. Allowed that host in the environment network settings to view it.
