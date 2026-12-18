@@ -94,7 +94,7 @@ def seed(db, demo_buyer=False, echo=print):
             echo(f"Generated admin password (shown once; change it after first sign-in): {password}")
 
     if demo_buyer and not db.execute("SELECT 1 FROM users WHERE email = ?", (DEMO_BUYER_EMAIL,)).fetchone():
-        password = secrets.token_urlsafe(18)
+        password = os.environ.get("DEMO_BUYER_PASSWORD") or secrets.token_urlsafe(18)
         with db:
             cur = db.execute(
                 """INSERT INTO organizations (name, org_type, tax_id, address_line1, city, state, postal_code, country,
@@ -107,7 +107,7 @@ def seed(db, demo_buyer=False, echo=print):
             )
             db.execute("INSERT INTO users (email, password_hash, full_name, organization_id) VALUES (?,?,?,?)",
                        (DEMO_BUYER_EMAIL, generate_password_hash(password), "Demo Buyer", cur.lastrowid))
-        echo(f"Demo buyer: {DEMO_BUYER_EMAIL} / {password}")
+        echo(f"Demo buyer: {DEMO_BUYER_EMAIL}" + ("" if os.environ.get("DEMO_BUYER_PASSWORD") else f" / {password}"))
 
 
 def register_cli(app):

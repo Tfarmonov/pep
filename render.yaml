@@ -1,0 +1,34 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
+# Values marked `sync: false` are typed in the Render dashboard, never committed here.
+services:
+  - type: web
+    name: pep
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Seeding is idempotent: it adds the sample catalog and the admin account only if they are missing.
+    startCommand: flask --app app seed --demo-buyer && gunicorn "app:create_app()" --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: APP_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_BUYER_PASSWORD
+        sync: false
+      - key: BASE_URL
+        sync: false
+    # The free plan has no persistent disk: the SQLite file is reset on every deploy or restart.
+    # To keep data, switch to a paid plan and uncomment (then set DB_PATH=/var/data/pep.db):
+    # disk:
+    #   name: pep-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

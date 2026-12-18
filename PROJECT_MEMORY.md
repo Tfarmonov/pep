@@ -9,6 +9,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Public lot lookup at `/verify?lot=...` shows a released lot's test results.
 - Age gate (2026-12-18): every page except the age page, terms, research-use policy, robots and sitemap redirects to `/age-verification` until the visitor enters a birthday showing 21+. Under-21 is blocked for the browser session. Registration requires a date of birth (21+), stored in `users.date_of_birth`. Self-declared, not ID verification.
 - Seed catalog is SAMPLE data (6 peptides; CAS numbers, molecular weights and prices unverified, `data_verified = 0`).
+- Render Blueprint (`render.yaml`, 2026-12-18): free web service, gunicorn, seeds sample data and admin on start. Admin email/password and demo buyer password are entered in the Render dashboard, not committed. Free plan has no disk, so data resets on each deploy/restart.
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
 - Clickable static demo (sample data, simulated forms, opens on the age gate): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner). Has a demo admin sign-in (given to the owner in chat, not stored here); it is a client-side check in a static page, not real security, and not an account in any real database.
 
@@ -24,6 +25,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-16 | No card payments; PO + invoice (ACH/wire) only; every order manually reviewed | Compliance plan: processors restrict peptides; manual review limits diversion |
 | 2026-12-16 | Borrow only the reference site's visual style, not its consumer patterns (public prices, sale banners, reconstitution solution, add-to-cart for anyone) | Those patterns conflict with the B2B compliance plan |
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
+| 2026-12-18 | Host on Render (Blueprint in repo), free plan to start | Owner connected Render; Pages cannot run Flask |
 | 2026-12-18 | UI reference switched to clearhelix.foundable.app (style only) | Owner's request |
 | 2026-12-18 | Age gate is a server-side redirect styled as a modal, not a client-side overlay | Content is not sent to visitors who have not passed the gate |
 
@@ -31,7 +33,9 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - [ ] Age gate blocks search engines from indexing gated pages (SEO trade-off); decide if that is acceptable
 - [ ] Ask counsel whether self-declared age is enough or ID-based age verification is needed
 - [ ] Decide whether the repo stays public (compliance notes and memory file are visible to anyone)
-- [ ] Pick a host (e.g. Render, Railway, Fly.io) for a live working version
+- [ ] Create the Render service from `render.yaml` (owner, in the Render dashboard); then set `BASE_URL`
+- [ ] Decide on persistent storage (paid disk or Postgres) before collecting real sign-ups
+- [ ] `CNAME` (pep.com) is for GitHub Pages, which cannot run the app; remove it or point a domain the owner controls at Render
 - [ ] Verify or replace sample catalog data, then set `data_verified`; real CoAs from an independent lab
 - [ ] Choose the real company name, domain and contact details (`SITE_NAME`, `BASE_URL`)
 - [ ] Before launch: Postgres or managed DB, email notifications (order received/approved), password reset, gunicorn + HTTPS hosting, backups, attorney review of terms and the research-use policy
@@ -43,6 +47,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-18 (Render)
+- Asked: why the site is not visible on GitHub Pages; then "render is now connected".
+- Done: explained Pages serves static files only. Added `render.yaml`, gunicorn, `DEMO_BUYER_PASSWORD` support in seeding, README deploy steps. Ran the Render start command locally with production settings: gate, admin login and dashboard worked.
 
 ### 2026-12-18 (light restyle and demo)
 - Asked: match the UI to clearhelix.foundable.app; then "set the website so that I can demo it, give me an admin login".
@@ -80,6 +88,8 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-18 | `render.yaml` | Created: Render Blueprint |
+| 2026-12-18 | `requirements.txt`, `app/seed.py`, `README.md` | gunicorn; demo buyer password from env; deploy docs |
 | 2026-12-18 | `app/static/css/site.css`, `layout.html`, `pages/home.html`, `pages/catalog.html`, `pages/product.html`, `pages/age_verification.html` | Rewritten for the light theme |
 | 2026-12-18 | `pages/_product_card.html`, `pages/_vials.html`, `pages/_lot_search.html`, `pages/verify.html` | Created |
 | 2026-12-18 | `app/public.py`, `app/__init__.py` | `/verify` route, card/lot queries, inline SVG icons |
