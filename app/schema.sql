@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT NOT NULL,
   job_title TEXT,
   phone TEXT,
+  date_of_birth TEXT,
   role TEXT NOT NULL DEFAULT 'buyer' CHECK (role IN ('buyer','admin')),
   organization_id INTEGER REFERENCES organizations(id),
   last_login_at TEXT,

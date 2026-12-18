@@ -18,8 +18,16 @@ def connect(path: str) -> sqlite3.Connection:
     return conn
 
 
+# Columns added after the first release: (table, column, type). Applied to existing databases on start.
+MIGRATIONS = [("users", "date_of_birth", "TEXT")]
+
+
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+    for table, column, col_type in MIGRATIONS:
+        if column not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_type}")
+    conn.commit()
 
 
 def get_db() -> sqlite3.Connection:

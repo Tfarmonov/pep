@@ -44,6 +44,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         MAX_CONTENT_LENGTH=200 * 1024,
         DISABLE_RATE_LIMIT=False,
+        AGE_GATE=True,
     )
     if test_config:
         app.config.update(test_config)
@@ -57,6 +58,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     # Order matters: load the user first so error pages can render the signed-in header.
     app.before_request(security.load_user)
     app.before_request(security.check_csrf)
+    from . import age
+    app.before_request(age.require_age)
     app.after_request(security.security_headers)
 
     @app.context_processor
@@ -103,6 +106,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(account_bp, url_prefix="/account")
     app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(age.bp)
 
     from .seed import register_cli
     register_cli(app)

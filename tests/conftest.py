@@ -16,7 +16,7 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", ADMIN_PASSWORD)
     db_path = str(tmp_path / "test.db")
     app = create_app({"TESTING": True, "DATABASE": db_path, "DISABLE_RATE_LIMIT": True,
-                      "BASE_URL": "https://example.test"})
+                      "BASE_URL": "https://example.test", "AGE_GATE": False})
     conn = connect(db_path)
     seed(conn, echo=lambda *_: None)
     conn.close()
@@ -53,6 +53,7 @@ REGISTRATION = {
     "address_line1": "1 Science Hall", "city": "Springfield", "state": "IL", "postal_code": "62701",
     "country": "US", "pi_name": "Dr. Grace PI", "pi_email": "pi@lab.university.edu",
     "research_description": "In vitro receptor binding assays in cultured cell lines for method development.",
+    "birth_month": "4", "birth_day": "12", "birth_year": "1988",
     "attest": "yes",
 }
 

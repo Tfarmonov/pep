@@ -27,6 +27,8 @@
       <input id="email" name="email" type="email" autocomplete="email" value="{{ f.get('email', '') }}" required data-free-email-check>
       <p class="field-note" id="free-email-note" hidden>Free email addresses slow down verification. Use your institutional email if you can.</p>
       {{ field('phone', 'Work phone', type='tel', required=false, autocomplete='tel') }}
+      <p id="dob-label" class="dob-legend">Date of birth <span class="muted">(you must be 21 or older)</span></p>
+      {% include "pages/_birthday_fields.html" %}
       <label for="password">Password <span class="muted">(at least 12 characters)</span></label>
       <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required>
       <label for="password_confirm">Confirm password</label>

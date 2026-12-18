@@ -70,7 +70,7 @@ def load_user():
         return
     db = get_db()
     user = db.execute(
-        "SELECT id, email, full_name, job_title, phone, role, organization_id FROM users WHERE id = ?", (uid,)
+        "SELECT id, email, full_name, job_title, phone, role, organization_id, date_of_birth FROM users WHERE id = ?", (uid,)
     ).fetchone()
     if user is None:
         session.clear()

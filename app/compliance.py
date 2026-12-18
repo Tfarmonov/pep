@@ -3,6 +3,7 @@
 These are business controls, not legal advice. Have counsel review every list below.
 """
 import re
+from datetime import date
 
 ATTESTATION_VERSION = "2026-12-16"
 
@@ -112,6 +113,11 @@ def validate_registration(f: dict) -> list[str]:
         errors.append("Shipping must go to a physical institutional address, not a PO box.")
     if f.get("research_description") and len(f["research_description"].strip()) < 40:
         errors.append("Describe the research use in at least 40 characters.")
+    born, error = parse_birthday(f.get("birth_month", ""), f.get("birth_day", ""), f.get("birth_year", ""))
+    if error:
+        errors.append(error)
+    elif not is_of_age(born):
+        errors.append(f"You must be {MIN_AGE} or older to open an account.")
     if f.get("attest") != "yes":
         errors.append("You must accept the research-use attestation.")
     return errors
@@ -129,3 +135,27 @@ def order_flags(prior_orders: int, orders_last_7_days: int, free_email: bool, it
     if any(i["qty"] > i["max"] for i in items):
         flags.append("quantity_over_limit")
     return flags
+
+
+# ---- Age verification --------------------------------------------------------
+MIN_AGE = 21
+
+
+def age_on(born: date, today: date) -> int:
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+
+def parse_birthday(month: str, day: str, year: str, today: date | None = None) -> tuple[date | None, str | None]:
+    """Return (date, None) for a valid, plausible birthday, else (None, error message)."""
+    today = today or date.today()
+    try:
+        born = date(int(year), int(month), int(day))
+    except (TypeError, ValueError):
+        return None, "Enter a real date of birth (month, day and four-digit year)."
+    if born > today or born.year < today.year - 120:
+        return None, "Enter a real date of birth (month, day and four-digit year)."
+    return born, None
+
+
+def is_of_age(born: date, today: date | None = None) -> bool:
+    return age_on(born, today or date.today()) >= MIN_AGE

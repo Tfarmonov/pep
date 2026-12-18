@@ -242,3 +242,14 @@ code.details { font-size: .78rem; word-break: break-word; color: var(--muted); }
 @media print { body { background: #fff; color: #000; } .ruo-banner, .site-header, .site-footer, .admin-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .product-category { margin-top: 1.25rem; }
+
+/* Age verification */
+.age-gate { min-height: 62vh; display: grid; place-items: center; padding: 2rem 0; }
+.age-card { width: min(100%, 34rem); padding: 2.25rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); text-align: left; }
+.age-card h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
+.age-form { max-width: none; margin: 1.25rem 0; }
+.dob-legend { margin: .5rem 0 0; font-weight: 600; color: #fff; }
+.dob-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr) minmax(0, 1fr); gap: .75rem; }
+.dob-field { display: grid; gap: .3rem; }
+.btn-block { width: 100%; margin-top: .75rem; }
+@media (max-width: 480px) { .dob-row { grid-template-columns: 1fr 1fr; } .dob-row .dob-field:first-child { grid-column: 1 / -1; } }

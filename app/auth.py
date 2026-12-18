@@ -20,12 +20,11 @@ _DUMMY_HASH = generate_password_hash("not-a-real-password")
 
 
 def _start_session(user_id: int) -> None:
-    return_to = session.get("return_to")
+    keep = {k: session[k] for k in ("return_to", "age_verified") if k in session}
     session.clear()  # new session on login: avoids session fixation
     session.permanent = True
     session["user_id"] = user_id
-    if return_to:
-        session["return_to"] = return_to
+    session.update(keep)
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -55,7 +54,10 @@ def login():
 
 @bp.post("/logout")
 def logout():
+    age_ok = session.get("age_verified")
     session.clear()
+    if age_ok:
+        session["age_verified"] = True
     return redirect(url_for("public.home"))
 
 
@@ -68,7 +70,8 @@ def register():
         return render_template("pages/register.html", meta=meta, f={"country": "US"}, errors=[])
 
     limiter.check()
-    f = {k: request.form.get(k, "").strip() for k in [*REG_FIELDS, "password", "password_confirm", "attest"]}
+    f = {k: request.form.get(k, "").strip() for k in [*REG_FIELDS, "password", "password_confirm", "attest",
+                                                 "birth_month", "birth_day", "birth_year"]}
     f["email"] = f["email"].lower()
     f["country"] = f["country"] or "US"
     errors = C.validate_registration(f)
@@ -79,6 +82,7 @@ def register():
         f.pop("password"), f.pop("password_confirm")
         return render_template("pages/register.html", meta=meta, f=f, errors=errors), 422
 
+    born, _ = C.parse_birthday(f["birth_month"], f["birth_day"], f["birth_year"])
     free_email = 1 if C.is_free_email(f["email"]) else 0
     with db:
         cur = db.execute(
@@ -91,9 +95,10 @@ def register():
         )
         org_id = cur.lastrowid
         cur = db.execute(
-            "INSERT INTO users (email, password_hash, full_name, job_title, phone, organization_id) VALUES (?,?,?,?,?,?)",
+            "INSERT INTO users (email, password_hash, full_name, job_title, phone, date_of_birth, organization_id) "
+            "VALUES (?,?,?,?,?,?,?)",
             (f["email"], generate_password_hash(f["password"]), f["full_name"], f["job_title"] or None,
-             f["phone"] or None, org_id),
+             f["phone"] or None, born.isoformat(), org_id),
         )
         user_id = cur.lastrowid
         audit(db, user_id, "register", "organization", org_id,

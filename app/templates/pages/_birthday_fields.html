@@ -1,0 +1,20 @@
+{# Month / day / year inputs. Expects `f` (dict of previous values). #}
+<div class="dob-row" role="group" aria-labelledby="dob-label">
+  <div class="dob-field">
+    <label for="birth_month">Month</label>
+    <select id="birth_month" name="birth_month" autocomplete="bday-month" required>
+      <option value="">MM</option>
+      {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+      <option value="{{ loop.index }}"{% if f.get('birth_month') == loop.index|string %} selected{% endif %}>{{ '%02d' % loop.index }} · {{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="dob-field">
+    <label for="birth_day">Day</label>
+    <input id="birth_day" name="birth_day" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" placeholder="DD" autocomplete="bday-day" value="{{ f.get('birth_day', '') }}" required>
+  </div>
+  <div class="dob-field dob-year">
+    <label for="birth_year">Year</label>
+    <input id="birth_year" name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" autocomplete="bday-year" value="{{ f.get('birth_year', '') }}" required>
+  </div>
+</div>

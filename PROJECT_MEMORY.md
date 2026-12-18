@@ -6,6 +6,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Compliance research done; full plan in the living doc (https://claude.ai/artifact/WeGfvuHTwprq5DJtaGcL88) with a summary in `docs/compliance-plan.md`.
 - Website built in Python/Flask (`app/`): registration with attestation, admin account verification, gated pricing, cart, checkout (PO plus invoice, attestation on every order), order review queue, products, lots and CoA, audit log, SEO (meta, JSON-LD, sitemap, robots). 24 tests pass (`pytest`); a browser smoke test showed no console errors.
 - UI restyled (2026-12-16) to a dark violet theme using gentlemanaminos.com as a visual reference only (colors, type, pill buttons, glass cards). No name, logo, images or copy taken. Fonts self-hosted in `app/static/fonts` (Archivo, Poppins, IBM Plex Mono; SIL OFL).
+- Age gate (2026-12-18): every page except the age page, terms, research-use policy, robots and sitemap redirects to `/age-verification` until the visitor enters a birthday showing 21+. Under-21 is blocked for the browser session. Registration requires a date of birth (21+), stored in `users.date_of_birth`. Self-declared, not ID verification.
 - Seed catalog is SAMPLE data (6 peptides; CAS numbers, molecular weights and prices unverified, `data_verified = 0`).
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
 - Clickable static preview (sample data, simulated forms): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner).
@@ -13,10 +14,13 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 ## Key decisions
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-18 | `app/age.py`, `pages/age_verification.html`, `pages/_birthday_fields.html`, `tests/test_age.py` | Created: age gate |
+| 2026-12-18 | `app/schema.sql`, `app/db.py`, `app/compliance.py`, `app/auth.py`, `app/security.py`, `app/__init__.py`, `layout.html`, `register.html`, `site.css`, `tests/conftest.py` | Date of birth, migration, gate wiring |
 | 2026-12-18 | `PROJECT_MEMORY.md` | Recorded GitHub push, public repo, preview link |
 | 2026-12-15 | Business model: B2B research supplier to verified labs, not a consumer store | FDA's 2026 warning letters targeted consumer "research peptide" sellers despite RUO disclaimers |
 | 2026-12-15 | Compounder supply only after counsel confirms peptide eligibility | 503A bulks-list status of many peptides is still unsettled |
 | 2026-12-16 | Repo should be private | Compliance notes are internal planning |
+| 2026-12-18 | Minimum age 21, birthday entry (month/day/year), gate on all pages | Owner's request |
 | 2026-12-18 | Owner created the repo as **public** (supersedes the row above) | Owner's choice; contents were checked for secrets before the first push |
 | 2026-12-16 | Website stack: Python 3.13 + Flask, Jinja2, SQLite, plain CSS, minimal JS | Owner asked for Python instead of the first Node.js draft |
 | 2026-12-16 | No card payments; PO + invoice (ACH/wire) only; every order manually reviewed | Compliance plan: processors restrict peptides; manual review limits diversion |
@@ -24,6 +28,8 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
 
 ## Open questions / next steps
+- [ ] Age gate blocks search engines from indexing gated pages (SEO trade-off); decide if that is acceptable
+- [ ] Ask counsel whether self-declared age is enough or ID-based age verification is needed
 - [ ] Decide whether the repo stays public (compliance notes and memory file are visible to anyone)
 - [ ] Pick a host (e.g. Render, Railway, Fly.io) for a live working version
 - [ ] Verify or replace sample catalog data, then set `data_verified`; real CoAs from an independent lab
@@ -37,6 +43,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-18 (age verification)
+- Asked: login plus an age verification page (21+, enter birthday); restyle to match clearhelix.foundable.app.
+- Done: age gate module `app/age.py`, birthday fields on sign-up, `date_of_birth` column with an automatic migration for existing databases, 9 new tests (33 total pass).
 
 ### 2026-12-18
 - Asked: where the project is stored; spin up a working model; then push to the new GitHub repo.
