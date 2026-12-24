@@ -1,0 +1,33 @@
+# Posts a short summary to Slack for every push to main.
+# Needs the repository secret SLACK_WEBHOOK_URL (a Slack incoming webhook for #all-pep).
+# Without the secret the job skips quietly instead of failing.
+name: Slack push update
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "SLACK_WEBHOOK_URL is not set; skipping Slack update."
+            exit 0
+          fi
+          payload=$(jq '{
+            text: (
+              ":rocket: *\(.pusher.name)* pushed \(.commits | length) commit(s) to `\(.repository.name)/main`\n" +
+              ([.commits[] | "• <\(.url)|`\(.id[0:7])`> \(.message | split("\n")[0])"] | join("\n")) +
+              "\n<\(.compare)|View changes>"
+            )
+          }' "$EVENT_PATH")
+          curl -fsS -X POST -H 'Content-Type: application/json' --data "$payload" "$SLACK_WEBHOOK_URL"

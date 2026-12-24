@@ -12,6 +12,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Render Blueprint (`render.yaml`, 2026-12-18): free web service, gunicorn, seeds sample data and admin on start. Admin email/password and demo buyer password are entered in the Render dashboard, not committed. Free plan has no disk, so data resets on each deploy/restart.
 - Vercel setup (`api/index.py`, `vercel.json`, `.vercelignore`, 2026-12-18): Flask as a serverless function; SQLite in /tmp, reseeded per instance, so user data does not persist (demo only). Owner imports the repo on vercel.com and sets SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, BASE_URL there.
 - Optional Stripe card payments (`app/payments.py`, 2026-12-24): off unless STRIPE_ENABLED=1 plus secret key and webhook secret; offered only for admin-approved orders via Stripe hosted Checkout; webhook verified by signature marks the order paid. Admin dashboard shows Integrations status.
+- Slack push notifications (`.github/workflows/slack-push.yml`, 2026-12-24): posts each push to main to Slack #all-pep via the repo secret SLACK_WEBHOOK_URL (owner adds it); skips if unset.
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
 - Clickable static demo (sample data, simulated forms, opens on the age gate): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner). Has a demo admin sign-in (given to the owner in chat, not stored here); it is a client-side check in a static page, not real security, and not an account in any real database.
 
@@ -34,6 +35,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-18 | Age gate is a server-side redirect styled as a modal, not a client-side overlay | Content is not sent to visitors who have not passed the gate |
 
 ## Open questions / next steps
+- [ ] Owner: create a Slack incoming webhook for #all-pep and add it as GitHub repo secret SLACK_WEBHOOK_URL
 - [ ] Before turning Stripe on: written confirmation from Stripe that RUO peptides are accepted; persistent database (payments recorded on Vercel's /tmp DB can be lost)
 - [ ] Age gate blocks search engines from indexing gated pages (SEO trade-off); decide if that is acceptable
 - [ ] Ask counsel whether self-declared age is enough or ID-based age verification is needed
@@ -52,6 +54,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-24 (Slack push updates)
+- Asked: send Slack updates for pushes to the pep channel. Only matching channel: #all-pep.
+- Done: GitHub Actions workflow posting each push (author, commits, compare link) to Slack via an incoming-webhook secret; message format tested locally with jq. Stopped at Step 0 on a WooCommerce/Stripe brief: site is Flask, not WooCommerce; Stripe approval for RUO peptides unconfirmed.
 
 ### 2026-12-24 (Stripe slot, zip)
 - Asked: a zip of the project (sent; Gmail blocks it because it contains a .js file, suggested GitHub download link or Drive); then "add a place for a stripe integration".
@@ -105,6 +111,7 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-24 | `.github/workflows/slack-push.yml` | Created: Slack update on every push to main |
 | 2026-12-24 | `app/payments.py`, `tests/test_payments.py` | Created: optional Stripe card payments |
 | 2026-12-24 | `app/__init__.py`, `app/db.py`, `app/security.py`, `requirements.txt`, `account/order.html`, `admin/order.html`, `admin/dashboard.html`, `README.md` | Stripe config, migration, CSRF/CSP exceptions, templates, docs |
 | 2026-12-18 | `app/__init__.py` | Removed unused `instance/` mkdir (crashed on Vercel's read-only filesystem) |
