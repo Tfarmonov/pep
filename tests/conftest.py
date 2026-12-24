@@ -1,4 +1,6 @@
+import os
 import re
+import uuid
 
 import pytest
 
@@ -11,13 +13,27 @@ ADMIN_PASSWORD = "admin-password-123"
 
 
 @pytest.fixture
-def app(tmp_path, monkeypatch):
+def database(tmp_path):
+    """A fresh database: SQLite, or an empty schema on the server in TEST_DATABASE_URL (Postgres)."""
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        yield str(tmp_path / "test.db")
+        return
+    import psycopg
+    schema = f"test_{uuid.uuid4().hex}"
+    with psycopg.connect(url, autocommit=True) as admin:
+        admin.execute(f"CREATE SCHEMA {schema}")
+        yield f"{url}{'&' if '?' in url else '?'}options=-csearch_path%3D{schema}"
+        admin.execute(f"DROP SCHEMA {schema} CASCADE")
+
+
+@pytest.fixture
+def app(database, monkeypatch):
     monkeypatch.setenv("ADMIN_EMAIL", ADMIN_EMAIL)
     monkeypatch.setenv("ADMIN_PASSWORD", ADMIN_PASSWORD)
-    db_path = str(tmp_path / "test.db")
-    app = create_app({"TESTING": True, "DATABASE": db_path, "DISABLE_RATE_LIMIT": True,
+    app = create_app({"TESTING": True, "DATABASE": database, "DISABLE_RATE_LIMIT": True,
                       "BASE_URL": "https://example.test", "AGE_GATE": False})
-    conn = connect(db_path)
+    conn = connect(database)
     seed(conn, echo=lambda *_: None)
     conn.close()
     return app

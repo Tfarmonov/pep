@@ -15,9 +15,9 @@ def _token(c, path):
 
 
 @pytest.fixture
-def setup(tmp_path, monkeypatch):
+def setup(database, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "admin-password-123")
-    db_path = str(tmp_path / "t.db")
+    db_path = database
     conn = connect(db_path)
     seed(conn, demo_buyer=False, echo=lambda *_: None)
     conn.close()

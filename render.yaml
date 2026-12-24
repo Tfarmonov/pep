@@ -27,7 +27,7 @@ services:
       - key: BASE_URL
         sync: false
     # The free plan has no persistent disk: the SQLite file is reset on every deploy or restart.
-    # To keep data, switch to a paid plan and uncomment (then set DB_PATH=/var/data/pep.db):
+    # To keep data, set DATABASE_URL to a Postgres URL in the dashboard (see README), or switch to a paid plan and uncomment (then set DB_PATH=/var/data/pep.db):
     # disk:
     #   name: pep-data
     #   mountPath: /var/data
