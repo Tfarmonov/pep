@@ -9,9 +9,21 @@
   <dt>Placed</dt><dd>{{ order.created_at }} UTC</dd>
   <dt>PO number</dt><dd>{{ order.po_number }}</dd>
   <dt>Payment</dt><dd>{{ 'Invoice, wire transfer' if order.payment_method == 'invoice_wire' else 'Invoice, ACH' }}</dd>
+  <dt>Payment status</dt><dd><span class="pill pill-{{ 'approved' if order.payment_status == 'paid' else 'pending' }}">{{ 'Paid' if order.payment_status == 'paid' else 'Unpaid' }}</span>{% if order.paid_at %} <span class="muted small">{{ order.paid_at }} UTC</span>{% endif %}</dd>
   <dt>Research-use attestation</dt><dd>Accepted {{ order.end_use_attested_at }} UTC</dd>
   {% if order.tracking_number %}<dt>Tracking</dt><dd>{{ order.tracking_number }}</dd>{% endif %}
 </dl>
+
+{% if can_pay_by_card(order) %}
+<section class="status-card status-approved">
+  <h2>Pay by card</h2>
+  <p>Your order is approved. You can pay the invoice now by card on Stripe's secure page, or pay by {{ 'wire' if order.payment_method == 'invoice_wire' else 'ACH' }} as invoiced.</p>
+  <form method="post" action="{{ url_for('payments.pay_by_card', number=order.order_number) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">Pay {{ money(order.subtotal_cents) }} by card</button>
+  </form>
+</section>
+{% endif %}
 
 <h2>Ship to</h2>
 <pre class="address">{{ order.ship_to }}</pre>

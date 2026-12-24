@@ -4,7 +4,7 @@ import secrets
 import time
 from functools import wraps
 
-from flask import abort, flash, g, redirect, request, session, url_for
+from flask import abort, current_app, flash, g, redirect, request, session, url_for
 
 from .db import get_db
 
@@ -23,6 +23,8 @@ def csrf_token() -> str:
 def check_csrf():
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return
+    if request.endpoint == "payments.stripe_webhook":  # verified by Stripe's signature instead
+        return
     sent = request.form.get("_csrf") or request.headers.get("X-CSRF-Token") or ""
     expected = session.get("csrf", "")
     # An empty stored token must never match an empty submitted one.
@@ -31,7 +33,10 @@ def check_csrf():
 
 
 def security_headers(resp):
-    resp.headers.setdefault("Content-Security-Policy", CSP)
+    csp = CSP
+    if current_app.config.get("STRIPE_ENABLED"):
+        csp = csp.replace("form-action 'self'", "form-action 'self' https://checkout.stripe.com")
+    resp.headers.setdefault("Content-Security-Policy", csp)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"

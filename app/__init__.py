@@ -22,6 +22,16 @@ def money(cents) -> str:
     return f"${int(cents) / 100:,.2f}"
 
 
+def payments_can_pay(order):
+    from .payments import can_pay_by_card
+    return can_pay_by_card(order)
+
+
+def payments_mode():
+    from .payments import stripe_mode
+    return stripe_mode()
+
+
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     production = os.environ.get("APP_ENV") == "production"
@@ -45,6 +55,11 @@ def create_app(test_config: dict | None = None) -> Flask:
         MAX_CONTENT_LENGTH=200 * 1024,
         DISABLE_RATE_LIMIT=False,
         AGE_GATE=True,
+        # Optional Stripe card payments: off unless all three are set (see app/payments.py).
+        STRIPE_ENABLED=os.environ.get("STRIPE_ENABLED") == "1",
+        STRIPE_SECRET_KEY=os.environ.get("STRIPE_SECRET_KEY", ""),
+        STRIPE_WEBHOOK_SECRET=os.environ.get("STRIPE_WEBHOOK_SECRET", ""),
+        STRIPE_CURRENCY=os.environ.get("STRIPE_CURRENCY", "usd"),
     )
     if test_config:
         app.config.update(test_config)
@@ -84,6 +99,8 @@ def create_app(test_config: dict | None = None) -> Flask:
             "icons": icons,
             "shield": icons["shield"],
             "csrf_token": security.csrf_token,
+            "can_pay_by_card": payments_can_pay,
+            "stripe_mode": payments_mode,
             "money": money,
             "ORG_TYPES": compliance.ORG_TYPES,
             "ATTESTATION_TEXT": compliance.ATTESTATION_TEXT,
@@ -125,6 +142,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(account_bp, url_prefix="/account")
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(age.bp)
+    from . import payments
+    app.register_blueprint(payments.bp)
 
     from .seed import register_cli
     register_cli(app)

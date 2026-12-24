@@ -16,6 +16,7 @@
     <dt>Placed</dt><dd>{{ order.created_at }} UTC</dd>
     <dt>PO number</dt><dd>{{ order.po_number }}</dd>
     <dt>Payment</dt><dd>{{ 'Invoice, wire' if order.payment_method == 'invoice_wire' else 'Invoice, ACH' }}</dd>
+    <dt>Payment status</dt><dd>{{ 'Paid by card' if order.payment_status == 'paid' else 'Unpaid' }}{% if order.paid_at %} ({{ order.paid_at }} UTC){% endif %}</dd>
     <dt>Attestation</dt><dd>{{ order.end_use_attested_at }} UTC</dd>
     {% if order.tracking_number %}<dt>Tracking</dt><dd>{{ order.tracking_number }}</dd>{% endif %}
     {% if order.admin_notes %}<dt>Notes</dt><dd class="prewrap">{{ order.admin_notes }}</dd>{% endif %}

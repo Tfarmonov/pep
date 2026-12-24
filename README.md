@@ -88,3 +88,25 @@ are lost; the sample catalog and admin come back). For real use, move to a paid 
 **Limits:** Vercel has no persistent disk. The SQLite database lives in `/tmp` and is rebuilt with the sample catalog and
 admin account whenever a new instance starts, so sign-ups and orders do not last and may not appear across requests.
 Use it for demos only; real use needs a hosted database (e.g. Postgres) or a host with a disk.
+
+## Stripe card payments (optional, off by default)
+
+`app/payments.py` adds Stripe Checkout as an extra way to pay **an order an admin has already approved**. Invoice
+(ACH or wire) stays the default, and card payment never skips account or order review. Card details are entered on
+Stripe's hosted page and never reach this server.
+
+To turn it on, set these in Vercel or Render (never in the repo):
+
+| Variable | Value |
+| --- | --- |
+| `STRIPE_ENABLED` | `1` |
+| `STRIPE_SECRET_KEY` | From Stripe → Developers → API keys (`sk_test_…` first, `sk_live_…` later) |
+| `STRIPE_WEBHOOK_SECRET` | From Stripe → Developers → Webhooks, after adding the endpoint `https://YOUR-SITE/payments/stripe/webhook` with the event `checkout.session.completed` (`whsec_…`) |
+| `STRIPE_CURRENCY` | Optional, default `usd` |
+
+The admin dashboard's **Integrations** table shows whether Stripe is off, in test mode or live.
+
+**Before going live:** get written confirmation that Stripe will accept this business. Research peptides may fall
+under Stripe's restricted or prohibited categories, and accounts in those categories can be closed with funds held.
+On Vercel's free setup the database does not persist, so a payment recorded by the webhook can be lost; use a
+persistent database before taking real payments.

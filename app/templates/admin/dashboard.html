@@ -12,6 +12,19 @@
 <div class="alert alert-warning" role="status">Some products have technical data (CAS number, molecular weight) that has not been checked against a primary source. Verify each one before launch.</div>
 {% endif %}
 <section class="section">
+  <h2>Integrations</h2>
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Stripe card payments</th>
+        <td>{% set m = stripe_mode() %}<span class="pill pill-{{ 'approved' if m == 'live' else ('pending' if m == 'test' else 'cancelled') }}">{{ {'off': 'Not connected', 'test': 'Test mode', 'live': 'Live'}[m] }}</span></td>
+        <td class="small">{% if m == 'off' %}Set STRIPE_ENABLED=1, STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET to turn on. Confirm Stripe accepts this business first.{% else %}Buyers can pay approved orders by card. Webhook: {{ url_for('payments.stripe_webhook', _external=True) }}{% endif %}</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="section">
   <h2>Recent activity</h2>
   {% with rows = recent %}{% include "admin/_audit_table.html" %}{% endwith %}
   <p><a href="{{ url_for('admin.audit_log') }}">Full audit log</a></p>

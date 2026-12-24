@@ -19,7 +19,12 @@ def connect(path: str) -> sqlite3.Connection:
 
 
 # Columns added after the first release: (table, column, type). Applied to existing databases on start.
-MIGRATIONS = [("users", "date_of_birth", "TEXT")]
+MIGRATIONS = [
+    ("users", "date_of_birth", "TEXT"),
+    ("orders", "payment_status", "TEXT NOT NULL DEFAULT 'unpaid'"),
+    ("orders", "stripe_session_id", "TEXT"),
+    ("orders", "paid_at", "TEXT"),
+]
 
 
 def init_schema(conn: sqlite3.Connection) -> None:
