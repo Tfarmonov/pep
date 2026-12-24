@@ -107,7 +107,7 @@ def product(slug):
     ).fetchall()
     lots = db.execute(
         "SELECT lot_number, manufactured_on, purity_result, test_lab, coa_url FROM lots "
-        "WHERE product_id = ? AND released = 1 ORDER BY manufactured_on DESC", (p["id"],),
+        "WHERE product_id = ? AND released = 1 ORDER BY manufactured_on DESC NULLS LAST", (p["id"],),
     ).fetchall()
     title = p["name"] + (f" (CAS {p['cas_number']})" if p["cas_number"] else "")
     meta = seo.page_meta(

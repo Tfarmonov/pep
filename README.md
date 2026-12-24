@@ -13,7 +13,7 @@ A B2B ordering site built around the compliance plan:
 - **SEO:** per-page titles, descriptions, canonical URLs and Open Graph tags. JSON-LD for Organization, WebSite, BreadcrumbList, Product (without public prices), ItemList and FAQPage. Plus `robots.txt` and `sitemap.xml`. Private pages are `noindex`.
 - **Security:** hashed passwords, CSRF tokens on every form, rate-limited login and registration, a strict Content-Security-Policy, and session-fixation protection.
 
-Stack: Python 3.13, Flask 3.1, Jinja2 templates, SQLite (`app/schema.sql`), plain CSS, and small progressive-enhancement JavaScript (every feature works with JS off).
+Stack: Python 3.13, Flask 3.1, Jinja2 templates, SQLite or Postgres (`app/schema.sql`), plain CSS, and small progressive-enhancement JavaScript (every feature works with JS off).
 
 ### Run locally
 
@@ -35,7 +35,8 @@ The seed command prints any generated passwords once. To choose the admin login 
 | `APP_ENV` | Set to `production` to turn on secure cookies and require `SECRET_KEY` |
 | `BASE_URL` | Public site URL, used for canonical links, the sitemap and JSON-LD |
 | `SITE_NAME` | Display name (default "Pep Research Supply", a placeholder) |
-| `DB_PATH` | SQLite file (default `data/pep.db`) |
+| `DATABASE_URL` | Postgres connection URL. When set, all data is stored there and `DB_PATH` is ignored |
+| `DB_PATH` | SQLite file (default `data/pep.db`), used when `DATABASE_URL` is not set |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account created by `flask --app app seed` |
 | `TRUST_PROXY` | Set to `1` behind a reverse proxy |
 
@@ -52,6 +53,25 @@ Production: run behind HTTPS with a WSGI server, for example `gunicorn wsgi:app`
 ## Working in this repo
 - `PROJECT_MEMORY.md`: project memory (current state, decisions, session log, change log). Read first, update every session.
 - `CLAUDE.md`: instructions and conventions for contributors and Claude sessions.
+
+## Keeping data: Postgres
+
+Without `DATABASE_URL` the app uses a SQLite file, which free hosting wipes. To keep sign-ups and orders:
+
+1. Create a Postgres database (on Vercel: **Storage → Neon**, which adds `DATABASE_URL` to the project; or any provider).
+2. If it was not added for you, set `DATABASE_URL` in the host's environment settings. Use the provider's *pooled* URL.
+   Never commit it: it contains the database password.
+3. Redeploy. The app creates its tables, the admin account and, if the catalog is empty, the sample products.
+
+Things to know:
+- Existing SQLite data is not copied over.
+- Sample products load only into an empty catalog. Deactivate or replace them before real customers use the site.
+- Leave `DEMO_BUYER_PASSWORD` unset on a real site: it creates an approved buyer account. On Render, also remove
+  `--demo-buyer` from the start command.
+- Changing `ADMIN_PASSWORD` later does not change an existing admin's password.
+- Use a separate database for preview deployments, and turn on the provider's backups.
+
+To run the tests on Postgres: `TEST_DATABASE_URL=postgresql://user@localhost/dbname pytest`.
 
 ## Deploy on Render
 
@@ -85,9 +105,9 @@ are lost; the sample catalog and admin come back). For real use, move to a paid 
 | `DEMO_BUYER_PASSWORD` | Optional: password for the sample buyer `buyer@demo-lab.example` |
 | `BASE_URL` | The site URL Vercel gives you, e.g. `https://pep-xxxx.vercel.app` |
 
-**Limits:** Vercel has no persistent disk. The SQLite database lives in `/tmp` and is rebuilt with the sample catalog and
+**Limits without `DATABASE_URL`:** Vercel has no persistent disk. The SQLite database lives in `/tmp` and is rebuilt with the sample catalog and
 admin account whenever a new instance starts, so sign-ups and orders do not last and may not appear across requests.
-Use it for demos only; real use needs a hosted database (e.g. Postgres) or a host with a disk.
+Use it for demos only; for real use, set `DATABASE_URL` (see *Keeping data: Postgres*).
 
 ## Stripe card payments (optional, off by default)
 

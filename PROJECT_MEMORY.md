@@ -13,6 +13,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Vercel setup (`api/index.py`, `vercel.json`, `.vercelignore`, 2026-12-18): Flask as a serverless function; SQLite in /tmp, reseeded per instance, so user data does not persist (demo only). Owner imports the repo on vercel.com and sets SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, BASE_URL there.
 - Optional Stripe card payments (`app/payments.py`, 2026-12-24): off unless STRIPE_ENABLED=1 plus secret key and webhook secret; offered only for admin-approved orders via Stripe hosted Checkout; webhook verified by signature marks the order paid. Admin dashboard shows Integrations status.
 - Slack push notifications (`.github/workflows/slack-push.yml`, 2026-12-24): posts each push to main to Slack #all-pep via the repo secret SLACK_WEBHOOK_URL (owner adds it); skips if unset.
+- Postgres support (`app/postgres.py`, 2026-12-24): used when `DATABASE_URL` is set, otherwise SQLite. Queries stay in SQLite's dialect and are translated. Tests pass on both (46 on Postgres; 45 plus 1 skipped on SQLite). No hosted database is connected yet.
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
 - Clickable static demo (sample data, simulated forms, opens on the age gate): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner). Has a demo admin sign-in (given to the owner in chat, not stored here); it is a client-side check in a static page, not real security, and not an account in any real database.
 
@@ -30,6 +31,8 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
 | 2026-12-18 | Host on Render (Blueprint in repo), free plan to start | Owner connected Render; Pages cannot run Flask |
 | 2026-12-24 | Stripe added as an optional, default-off slot; card only after admin approval of the order | Owner asked for a Stripe integration point; compliance plan (2026-12-16) chose invoice-only because processors restrict peptides, so card stays off until Stripe confirms in writing |
+| 2026-12-24 | Postgres through a small translation wrapper; SQLite stays the default for local use | Durable data on Vercel/Render without rewriting every query |
+| 2026-12-24 | Sample products load only into an empty catalog | A restart must not bring samples back beside real products |
 | 2026-12-18 | Switch to Vercel for demo hosting (supersedes Render as the first choice) | Owner's request; no Render API access from the session |
 | 2026-12-18 | UI reference switched to clearhelix.foundable.app (style only) | Owner's request |
 | 2026-12-18 | Age gate is a server-side redirect styled as a modal, not a client-side overlay | Content is not sent to visitors who have not passed the gate |
@@ -41,11 +44,11 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - [ ] Ask counsel whether self-declared age is enough or ID-based age verification is needed
 - [ ] Decide whether the repo stays public (compliance notes and memory file are visible to anyone)
 - [ ] Owner chose Vercel (2026-12-18): import the repo on vercel.com, set env vars, then set `BASE_URL` (Render Blueprint kept as an alternative)
-- [ ] Decide on persistent storage (paid disk or Postgres) before collecting real sign-ups
+- [ ] Owner: create a hosted Postgres database and set `DATABASE_URL` before collecting real sign-ups; turn on backups
 - [ ] `CNAME` (pep.com) is for GitHub Pages, which cannot run the app; remove it or point a domain the owner controls at Render
 - [ ] Verify or replace sample catalog data, then set `data_verified`; real CoAs from an independent lab
 - [ ] Choose the real company name, domain and contact details (`SITE_NAME`, `BASE_URL`)
-- [ ] Before launch: Postgres or managed DB, email notifications (order received/approved), password reset, gunicorn + HTTPS hosting, backups, attorney review of terms and the research-use policy
+- [ ] Before launch: email notifications (order received/approved), password reset, gunicorn + HTTPS hosting, backups, attorney review of terms and the research-use policy
 - [ ] Retain an FDA regulatory attorney; work through the questions in `docs/compliance-plan.md`
 - [ ] Verify warning-letter names and dates against FDA's warning letter database
 - [ ] Check current eCFR text of 21 CFR 201.125
@@ -54,6 +57,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-24 (Postgres)
+- Asked: add Postgres support on a branch for review.
+- Done: `app/postgres.py`, `DATABASE_URL`, start-up locking so simultaneous instances do not clash, undated lots sorted last on both databases, 8 new tests. Pushed as branch `postgres-support` for review, not merged.
 
 ### 2026-12-24 (Slack push updates)
 - Asked: send Slack updates for pushes to the pep channel. Only matching channel: #all-pep.
@@ -111,6 +118,8 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-24 | `app/postgres.py`, `tests/test_database.py` | Created: Postgres support and tests |
+| 2026-12-24 | `app/db.py`, `app/seed.py`, `app/__init__.py`, `app/account.py`, `app/public.py`, `app/schema.sql`, `api/index.py`, `requirements.txt`, `render.yaml`, `tests/conftest.py`, `tests/test_payments.py`, `README.md` | `DATABASE_URL`, safe seeding, lot ordering, docs |
 | 2026-12-24 | `.github/workflows/slack-push.yml` | Created: Slack update on every push to main |
 | 2026-12-24 | `app/payments.py`, `tests/test_payments.py` | Created: optional Stripe card payments |
 | 2026-12-24 | `app/__init__.py`, `app/db.py`, `app/security.py`, `requirements.txt`, `account/order.html`, `admin/order.html`, `admin/dashboard.html`, `README.md` | Stripe config, migration, CSRF/CSP exceptions, templates, docs |

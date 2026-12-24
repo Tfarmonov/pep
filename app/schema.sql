@@ -1,4 +1,4 @@
--- pep database schema (SQLite). Applied on every start; all statements are idempotent.
+-- pep database schema, in SQLite's dialect (app/postgres.py translates it for Postgres). Applied on every start; all statements are idempotent.
 -- Dates are UTC text from datetime('now'): 'YYYY-MM-DD HH:MM:SS'.
 
 PRAGMA foreign_keys = ON;

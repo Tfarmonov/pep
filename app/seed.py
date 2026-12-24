@@ -13,7 +13,7 @@ import click
 from werkzeug.security import generate_password_hash
 
 from .compliance import ATTESTATION_VERSION
-from .db import audit, connect, init_schema
+from .db import audit, connect, init_schema, lock_setup
 
 PRODUCTS = [
     dict(slug="substance-p", name="Substance P", category="Neuropeptides", sequence="RPKPQQFFGLM-NH2",
@@ -60,7 +60,10 @@ DEMO_BUYER_EMAIL = "buyer@demo-lab.example"
 def seed(db, demo_buyer=False, echo=print):
     init_schema(db)
     with db:
-        for p in PRODUCTS:
+        lock_setup(db)
+        # Only into an empty catalog: once real products exist, a restart must not bring samples back.
+        load_samples = db.execute("SELECT 1 FROM products LIMIT 1").fetchone() is None
+        for p in PRODUCTS if load_samples else ():
             db.execute(
                 "INSERT INTO products (slug, name, category, sequence, cas_number, molecular_formula, molecular_weight, "
                 "purity_spec, description, active, data_verified) VALUES (?,?,?,?,?,?,?,?,?,1,0) "
@@ -78,36 +81,50 @@ def seed(db, demo_buyer=False, echo=print):
                 "VALUES (?,?, '2026-11-01', 'SAMPLE: not a real result', 'SAMPLE: independent lab TBD', "
                 "'/static/coa/sample-coa.html', 1) ON CONFLICT(lot_number) DO NOTHING", (pid, lot_no),
             )
-    echo(f"Seeded {len(PRODUCTS)} sample products (data_verified = 0).")
+    echo(f"Seeded {len(PRODUCTS)} sample products (data_verified = 0)." if load_samples
+         else "Catalog already has products; sample products not loaded.")
 
+    def missing(email):
+        return db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone() is None
+
+    # Each account is checked twice: cheaply first, then again under the lock in case another process just made it.
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@example.com").strip().lower()
-    if not db.execute("SELECT 1 FROM users WHERE email = ?", (admin_email,)).fetchone():
+    if missing(admin_email):
         password = os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(18)
         if len(password) < 12:
             raise click.ClickException("ADMIN_PASSWORD must be at least 12 characters")
+        password_hash = generate_password_hash(password)
         with db:
-            cur = db.execute("INSERT INTO users (email, password_hash, full_name, role) VALUES (?,?,?, 'admin')",
-                             (admin_email, generate_password_hash(password), "Administrator"))
-            audit(db, None, "admin_created", "user", cur.lastrowid, {"email": admin_email})
+            lock_setup(db)
+            created = missing(admin_email)
+            if created:
+                cur = db.execute("INSERT INTO users (email, password_hash, full_name, role) VALUES (?,?,?, 'admin')",
+                                 (admin_email, password_hash, "Administrator"))
+                audit(db, None, "admin_created", "user", cur.lastrowid, {"email": admin_email})
         echo(f"Admin account: {admin_email}")
-        if not os.environ.get("ADMIN_PASSWORD"):
+        if created and not os.environ.get("ADMIN_PASSWORD"):
             echo(f"Generated admin password (shown once; change it after first sign-in): {password}")
 
-    if demo_buyer and not db.execute("SELECT 1 FROM users WHERE email = ?", (DEMO_BUYER_EMAIL,)).fetchone():
+    if demo_buyer and missing(DEMO_BUYER_EMAIL):
         password = os.environ.get("DEMO_BUYER_PASSWORD") or secrets.token_urlsafe(18)
+        password_hash = generate_password_hash(password)
         with db:
-            cur = db.execute(
-                """INSERT INTO organizations (name, org_type, tax_id, address_line1, city, state, postal_code, country,
-                   pi_name, pi_email, research_description, status, attestation_version, attested_at, review_notes,
-                   reviewed_at) VALUES ('Demo University Biochemistry Lab', 'university', '00-0000000',
-                   '100 Demo Science Way', 'Boston', 'MA', '02115', 'US', 'Dr. Demo PI', 'pi@demo-lab.example',
-                   'DEMO ACCOUNT: receptor binding assays in cultured cell lines for method development.', 'approved',
-                   ?, datetime('now'), 'Demo account created by seed command', datetime('now'))""",
-                (ATTESTATION_VERSION,),
-            )
-            db.execute("INSERT INTO users (email, password_hash, full_name, organization_id) VALUES (?,?,?,?)",
-                       (DEMO_BUYER_EMAIL, generate_password_hash(password), "Demo Buyer", cur.lastrowid))
-        echo(f"Demo buyer: {DEMO_BUYER_EMAIL}" + ("" if os.environ.get("DEMO_BUYER_PASSWORD") else f" / {password}"))
+            lock_setup(db)
+            created = missing(DEMO_BUYER_EMAIL)
+            if created:
+                cur = db.execute(
+                    """INSERT INTO organizations (name, org_type, tax_id, address_line1, city, state, postal_code, country,
+                       pi_name, pi_email, research_description, status, attestation_version, attested_at, review_notes,
+                       reviewed_at) VALUES ('Demo University Biochemistry Lab', 'university', '00-0000000',
+                       '100 Demo Science Way', 'Boston', 'MA', '02115', 'US', 'Dr. Demo PI', 'pi@demo-lab.example',
+                       'DEMO ACCOUNT: receptor binding assays in cultured cell lines for method development.', 'approved',
+                       ?, datetime('now'), 'Demo account created by seed command', datetime('now'))""",
+                    (ATTESTATION_VERSION,),
+                )
+                db.execute("INSERT INTO users (email, password_hash, full_name, organization_id) VALUES (?,?,?,?)",
+                           (DEMO_BUYER_EMAIL, password_hash, "Demo Buyer", cur.lastrowid))
+        if created:
+            echo(f"Demo buyer: {DEMO_BUYER_EMAIL}" + ("" if os.environ.get("DEMO_BUYER_PASSWORD") else f" / {password}"))
 
 
 def register_cli(app):

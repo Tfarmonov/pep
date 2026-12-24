@@ -175,7 +175,7 @@ def checkout():
         order_id = cur.lastrowid
         for i in items:
             lot = db.execute("SELECT lot_number FROM lots WHERE product_id = ? AND released = 1 "
-                             "ORDER BY manufactured_on DESC LIMIT 1", (i["product_id"],)).fetchone()
+                             "ORDER BY manufactured_on DESC NULLS LAST LIMIT 1", (i["product_id"],)).fetchone()
             db.execute(
                 "INSERT INTO order_items (order_id, product_id, product_name, size_label, sku, unit_price_cents, qty, "
                 "lot_number) VALUES (?,?,?,?,?,?,?,?)",
@@ -218,7 +218,7 @@ def documents():
     lots = get_db().execute(
         """SELECT l.lot_number, l.manufactured_on, l.purity_result, l.test_lab, l.coa_url, p.name, p.slug
            FROM lots l JOIN products p ON p.id = l.product_id
-           WHERE l.released = 1 AND p.active = 1 ORDER BY p.name, l.manufactured_on DESC""",
+           WHERE l.released = 1 AND p.active = 1 ORDER BY p.name, l.manufactured_on DESC NULLS LAST""",
     ).fetchall()
     return render_template("account/documents.html", meta=_meta("Certificates of analysis"), lots=lots)
 

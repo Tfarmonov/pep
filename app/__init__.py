@@ -44,7 +44,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.config.update(
         SECRET_KEY=secret,
-        DATABASE=db.default_db_path(app.root_path),
+        DATABASE=db.default_database(app.root_path),
         BASE_URL=os.environ.get("BASE_URL", "http://localhost:5000"),
         SITE_NAME=os.environ.get("SITE_NAME", "Pep Research Supply"),
         SESSION_COOKIE_NAME="pep_session",
