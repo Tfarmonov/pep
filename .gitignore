@@ -9,3 +9,7 @@ data/*.db
 data/*.db-*
 instance/
 *.bundle
+
+# Obsidian per-device state
+obsidian/.obsidian/workspace*.json
+obsidian/.trash/

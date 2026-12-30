@@ -1,0 +1,40 @@
+# Regenerates the Obsidian vault (obsidian/) whenever PROJECT_MEMORY.md changes on main,
+# and commits the result. Pushes made with GITHUB_TOKEN do not start other workflows, so this cannot loop.
+name: Obsidian vault sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - PROJECT_MEMORY.md
+      - tools/obsidian_sync.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: obsidian-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Regenerate vault
+        run: python tools/obsidian_sync.py
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain obsidian)" ]; then
+            echo "Vault already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add obsidian
+          git commit -m "Sync Obsidian vault from PROJECT_MEMORY.md"
+          git push

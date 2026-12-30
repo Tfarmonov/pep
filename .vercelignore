@@ -5,3 +5,5 @@ instance/
 *.bundle
 .venv/
 render.yaml
+obsidian/
+tools/

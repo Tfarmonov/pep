@@ -13,6 +13,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Vercel setup (`api/index.py`, `vercel.json`, `.vercelignore`, 2026-12-18): Flask as a serverless function; SQLite in /tmp, reseeded per instance, so user data does not persist (demo only). Owner imports the repo on vercel.com and sets SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, BASE_URL there.
 - Optional Stripe card payments (`app/payments.py`, 2026-12-24): off unless STRIPE_ENABLED=1 plus secret key and webhook secret; offered only for admin-approved orders via Stripe hosted Checkout; webhook verified by signature marks the order paid. Admin dashboard shows Integrations status.
 - Slack push notifications (`.github/workflows/slack-push.yml`, 2026-12-24): posts each push to main to Slack #all-pep via the repo secret SLACK_WEBHOOK_URL (owner adds it); skips if unset.
+- Obsidian vault (`obsidian/`, 2026-12-30): generated from this file by `tools/obsidian_sync.py`; Bases grid/table views in `Pep.base`, dashboard `Home.md`; GitHub workflow regenerates it when this file changes.
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
 - Clickable static demo (sample data, simulated forms, opens on the age gate): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner). Has a demo admin sign-in (given to the owner in chat, not stored here); it is a client-side check in a static page, not real security, and not an account in any real database.
 
@@ -29,6 +30,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 | 2026-12-16 | Borrow only the reference site's visual style, not its consumer patterns (public prices, sale banners, reconstitution solution, add-to-cart for anyone) | Those patterns conflict with the B2B compliance plan |
 | 2026-12-16 | Product JSON-LD has no Offer/price | Prices are visible only to verified accounts |
 | 2026-12-18 | Host on Render (Blueprint in repo), free plan to start | Owner connected Render; Pages cannot run Flask |
+| 2026-12-30 | Obsidian grid is generated from `PROJECT_MEMORY.md` (one-way); the memory file stays the single source of truth | Avoids two places to edit; CLAUDE.md already makes the memory file the hand-off record |
 | 2026-12-24 | Stripe added as an optional, default-off slot; card only after admin approval of the order | Owner asked for a Stripe integration point; compliance plan (2026-12-16) chose invoice-only because processors restrict peptides, so card stays off until Stripe confirms in writing |
 | 2026-12-18 | Switch to Vercel for demo hosting (supersedes Render as the first choice) | Owner's request; no Render API access from the session |
 | 2026-12-18 | UI reference switched to clearhelix.foundable.app (style only) | Owner's request |
@@ -54,6 +56,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-30 (Obsidian grid)
+- Asked: a grid system in Obsidian that updates as more context is added to the database (taken to mean `PROJECT_MEMORY.md`).
+- Done: `tools/obsidian_sync.py` turns decisions, tasks, sessions and changes into notes with properties; `obsidian/Pep.base` shows a Grid (cards) and tables; `Home.md` dashboard with plain tables; workflow regenerates on change. Checked: all frontmatter and the .base file parse as YAML; adding a decision to a test copy added a note.
 
 ### 2026-12-24 (Slack push updates)
 - Asked: send Slack updates for pushes to the pep channel. Only matching channel: #all-pep.
@@ -111,6 +117,8 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-30 | `tools/obsidian_sync.py`, `.github/workflows/obsidian-sync.yml`, `obsidian/` | Created: Obsidian vault generator, sync workflow, generated vault |
+| 2026-12-30 | `CLAUDE.md`, `README.md`, `.gitignore` | Sync step in memory rules; Obsidian docs; ignore Obsidian workspace files |
 | 2026-12-24 | `.github/workflows/slack-push.yml` | Created: Slack update on every push to main |
 | 2026-12-24 | `app/payments.py`, `tests/test_payments.py` | Created: optional Stripe card payments |
 | 2026-12-24 | `app/__init__.py`, `app/db.py`, `app/security.py`, `requirements.txt`, `account/order.html`, `admin/order.html`, `admin/dashboard.html`, `README.md` | Stripe config, migration, CSRF/CSP exceptions, templates, docs |

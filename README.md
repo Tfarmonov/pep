@@ -110,3 +110,15 @@ The admin dashboard's **Integrations** table shows whether Stripe is off, in tes
 under Stripe's restricted or prohibited categories, and accounts in those categories can be closed with funds held.
 On Vercel's free setup the database does not persist, so a payment recorded by the webhook can be lost; use a
 persistent database before taking real payments.
+
+## Obsidian dashboard
+
+`obsidian/` is an Obsidian vault generated from `PROJECT_MEMORY.md` by `tools/obsidian_sync.py`. Each decision, open
+task, session and file change is a note with properties, and `obsidian/Pep.base` (Obsidian's core **Bases** feature)
+shows them as a **Grid** of cards plus tables for Decisions, Open tasks, Sessions and Changes. `Home.md` is the dashboard.
+
+- **Open it:** clone the repo, then in Obsidian choose *Open folder as vault* and pick the `obsidian/` folder.
+- **Keep it updated:** the GitHub workflow regenerates the vault whenever `PROJECT_MEMORY.md` changes. Pull the repo
+  (or use the community *Obsidian Git* plugin with auto-pull) and the grid shows the new notes.
+- **Run it yourself:** `python tools/obsidian_sync.py` (no dependencies).
+- Edit `PROJECT_MEMORY.md`, not the generated notes: `obsidian/notes/` is rebuilt on every run.

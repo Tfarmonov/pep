@@ -19,6 +19,8 @@ See `README.md` and `docs/compliance-plan.md`.
 2. Add a row to "Change log" for every file created, changed or deleted.
 3. Update "Current state", "Key decisions" and "Open questions / next steps" so they stay true.
 4. Commit the memory update together with the changes it describes.
+5. Run `python tools/obsidian_sync.py` so the Obsidian vault (`obsidian/`) matches the memory file. A GitHub
+   workflow also does this on every push that changes `PROJECT_MEMORY.md`. Never edit `obsidian/notes/` by hand.
 
 **Rules for the memory file**
 - Record facts and decisions, not chat transcripts. Keep entries short.
