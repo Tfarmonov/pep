@@ -13,7 +13,7 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 - Vercel setup (`api/index.py`, `vercel.json`, `.vercelignore`, 2026-12-18): Flask as a serverless function; SQLite in /tmp, reseeded per instance, so user data does not persist (demo only). Owner imports the repo on vercel.com and sets SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD, BASE_URL there.
 - Optional Stripe card payments (`app/payments.py`, 2026-12-24): off unless STRIPE_ENABLED=1 plus secret key and webhook secret; offered only for admin-approved orders via Stripe hosted Checkout; webhook verified by signature marks the order paid. Admin dashboard shows Integrations status.
 - Slack push notifications (`.github/workflows/slack-push.yml`, 2026-12-24): posts each push to main to Slack #all-pep via the repo secret SLACK_WEBHOOK_URL (owner adds it); skips if unset.
-- Obsidian vault (`obsidian/`, 2026-12-30): generated from this file by `tools/obsidian_sync.py`; Bases grid/table views in `Pep.base`, dashboard `Home.md`; GitHub workflow regenerates it when this file changes.
+- Obsidian vault (`obsidian/`, 2026-12-30): generated from this file by `tools/obsidian_sync.py`; Bases grid/table views in `Pep.base`, dashboard `Home.md`; GitHub workflow regenerates it when this file changes. UI: CSS snippet `obsidian/.obsidian/snippets/pep.css` (site colors, hero, stat tiles, card grid, per-type note badges), enabled via `appearance.json`.
 - Code is on GitHub: https://github.com/Tfarmonov/pep (public, default branch `main`), pushed 2026-12-18.
 - Clickable static demo (sample data, simulated forms, opens on the age gate): https://claude.ai/artifact/3enbbHCVambybcNCUh6ubs (private to owner). Has a demo admin sign-in (given to the owner in chat, not stored here); it is a client-side check in a static page, not real security, and not an account in any real database.
 
@@ -56,6 +56,10 @@ Read this first every session. Update it before every commit. Rules are in `CLAU
 
 ## Session log
 Newest first.
+
+### 2026-12-30 (Obsidian UI)
+- Asked: "give me obsidian a UI".
+- Done: vault theme snippet matching the website, styled dashboard (hero, stat tiles, grid, open tasks), type badges on notes via `cssclasses`. Previewed hero/tiles/cards with the same CSS in a browser; not checked inside Obsidian itself. Bases CSS class names are not a documented API (may need adjusting).
 
 ### 2026-12-30 (Obsidian grid)
 - Asked: a grid system in Obsidian that updates as more context is added to the database (taken to mean `PROJECT_MEMORY.md`).
@@ -117,6 +121,7 @@ Newest first.
 ## Change log
 | Date | File | Change |
 | --- | --- | --- |
+| 2026-12-30 | `obsidian/.obsidian/snippets/pep.css`, `obsidian/.obsidian/appearance.json`, `tools/obsidian_sync.py` | Created: vault theme; styled dashboard and note badges |
 | 2026-12-30 | `tools/obsidian_sync.py`, `.github/workflows/obsidian-sync.yml`, `obsidian/` | Created: Obsidian vault generator, sync workflow, generated vault |
 | 2026-12-30 | `CLAUDE.md`, `README.md`, `.gitignore` | Sync step in memory rules; Obsidian docs; ignore Obsidian workspace files |
 | 2026-12-24 | `.github/workflows/slack-push.yml` | Created: Slack update on every push to main |

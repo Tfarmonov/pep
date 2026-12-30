@@ -121,4 +121,6 @@ shows them as a **Grid** of cards plus tables for Decisions, Open tasks, Session
 - **Keep it updated:** the GitHub workflow regenerates the vault whenever `PROJECT_MEMORY.md` changes. Pull the repo
   (or use the community *Obsidian Git* plugin with auto-pull) and the grid shows the new notes.
 - **Run it yourself:** `python tools/obsidian_sync.py` (no dependencies).
+- **Look:** `obsidian/.obsidian/snippets/pep.css` themes the vault like the website (purple hero, stat tiles, card grid,
+  type badges). It is switched on in `appearance.json`; toggle it in Settings → Appearance → CSS snippets.
 - Edit `PROJECT_MEMORY.md`, not the generated notes: `obsidian/notes/` is rebuilt on every run.

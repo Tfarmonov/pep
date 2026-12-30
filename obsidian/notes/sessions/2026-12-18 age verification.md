@@ -4,6 +4,7 @@ date: 2026-12-18
 title: "2026-12-18 (age verification)"
 summary: "login plus an age verification page (21+, enter birthday); restyle to match clearhelix.foundable.app."
 generated: true
+cssclasses: [pep-note, pep-session]
 ---
 
 # 2026-12-18 (age verification)

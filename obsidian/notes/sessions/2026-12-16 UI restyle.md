@@ -4,6 +4,7 @@ date: 2026-12-16
 title: "2026-12-16 (UI restyle)"
 summary: "use gentlemanaminos.com as a UI reference. Allowed that host in the environment network settings to view it."
 generated: true
+cssclasses: [pep-note, pep-session]
 ---
 
 # 2026-12-16 (UI restyle)

@@ -4,6 +4,7 @@ date: 2026-12-16
 title: "Product JSON-LD has no Offer/price"
 why: "Prices are visible only to verified accounts"
 generated: true
+cssclasses: [pep-note, pep-decision]
 ---
 
 # Product JSON-LD has no Offer/price

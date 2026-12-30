@@ -1,0 +1,78 @@
+/* Pep vault theme: matches the website (off-white, deep purple #4a2a7c, mono uppercase labels, rounded cards).
+   Enabled through .obsidian/appearance.json; toggle in Settings -> Appearance -> CSS snippets. */
+body {
+  --pep-purple: #4a2a7c;
+  --pep-purple-soft: #efeaf7;
+  --pep-purple-line: #d5c9ea;
+  --pep-ink: #0f1218;
+  --pep-muted: #6b6f78;
+  --pep-line: #e3e3ea;
+  --pep-ok: #2f7a55;
+  --pep-warn: #8a5a00;
+  --pep-radius: 16px;
+  --pep-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-text-theme: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --interactive-accent: var(--pep-purple);
+  --text-accent: var(--pep-purple);
+  --link-color: var(--pep-purple);
+}
+.theme-light { --background-primary: #f9f9fb; --background-secondary: #ffffff; }
+.theme-dark { --pep-purple: #b9a2e6; --pep-purple-soft: #2a2238; --pep-purple-line: #4a3d63; --pep-ink: #ececf2; --pep-line: #33333d; }
+
+/* ---------- Dashboard (Home.md) ---------- */
+.pep-dashboard .inline-title { display: none; }
+.pep-dashboard .pep-hero {
+  background: linear-gradient(135deg, #4a2a7c, #6a45a8);
+  color: #fff; border-radius: 22px; padding: 28px 30px; margin: 8px 0 22px;
+}
+.pep-dashboard .pep-hero .pep-kicker {
+  font-family: var(--pep-mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .8;
+}
+.pep-dashboard .pep-hero h1 { color: #fff; font-size: 34px; letter-spacing: -.02em; margin: 6px 0 6px; line-height: 1.1; }
+.pep-dashboard .pep-hero p { color: #e4dbf5; margin: 0; }
+.pep-dashboard .pep-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
+.pep-dashboard .pep-stat {
+  background: var(--background-secondary); border: 1px solid var(--pep-line); border-radius: var(--pep-radius);
+  padding: 16px 18px;
+}
+.pep-dashboard .pep-stat b { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; color: var(--pep-ink); }
+.pep-dashboard .pep-stat span {
+  font-family: var(--pep-mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--pep-muted);
+}
+.pep-dashboard .pep-stat.is-open b { color: var(--pep-warn); }
+@media (max-width: 700px) { .pep-dashboard .pep-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Section headings: small mono labels like the site */
+.pep-dashboard h2 {
+  font-family: var(--pep-mono); font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--pep-muted); border-top: 1px solid var(--pep-line); padding-top: 18px; margin-top: 28px;
+}
+
+/* Embedded Bases grid: rounded white cards with a purple top edge.
+   Bases class names are not a documented API and may change between Obsidian versions. */
+.pep-dashboard .bases-view,
+.pep-dashboard .internal-embed.bases-embed { border-radius: var(--pep-radius); }
+.bases-cards-item, .bases-card {
+  border-radius: var(--pep-radius) !important;
+  border: 1px solid var(--pep-line) !important;
+  border-top: 3px solid var(--pep-purple) !important;
+  background: var(--background-secondary) !important;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.bases-cards-item:hover, .bases-card:hover { box-shadow: 0 10px 28px -14px rgba(15, 18, 24, .35); transform: translateY(-1px); }
+
+/* Open-task checklist on the dashboard */
+.pep-dashboard ul > li { padding: 4px 0; }
+
+/* ---------- Generated notes: a type badge above the title ---------- */
+.pep-note .inline-title::before {
+  display: block; width: max-content; margin-bottom: 10px; padding: 3px 10px; border-radius: 999px;
+  font-family: var(--pep-mono); font-size: 10.5px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase;
+  border: 1px solid var(--pep-purple-line); color: var(--pep-purple); background: var(--pep-purple-soft);
+}
+.pep-decision .inline-title::before { content: "Decision"; }
+.pep-task .inline-title::before { content: "Task"; color: var(--pep-warn); border-color: #f0d9a8; background: #fdf4e3; }
+.pep-session .inline-title::before { content: "Session"; }
+.pep-change .inline-title::before { content: "Change"; color: var(--pep-ok); border-color: #bfe0cd; background: #eaf5ef; }
+.pep-note .metadata-container { border-radius: var(--pep-radius); border: 1px solid var(--pep-line); padding: 8px 12px; }
+.pep-note .markdown-rendered h1:first-of-type { display: none; } /* the inline title already shows it */

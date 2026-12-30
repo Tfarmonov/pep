@@ -4,6 +4,7 @@ date: 2026-12-18
 title: "Created: Vercel deployment"
 files: "api/index.py, vercel.json, .vercelignore"
 generated: true
+cssclasses: [pep-note, pep-change]
 ---
 
 # Created: Vercel deployment

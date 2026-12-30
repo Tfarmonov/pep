@@ -4,6 +4,7 @@ date: 2026-12-24
 title: "2026-12-24 (Slack push updates)"
 summary: "send Slack updates for pushes to the pep channel. Only matching channel: #all-pep."
 generated: true
+cssclasses: [pep-note, pep-session]
 ---
 
 # 2026-12-24 (Slack push updates)

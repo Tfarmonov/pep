@@ -4,6 +4,7 @@ date: 2026-12-18
 title: "2026-12-18 (light restyle and demo)"
 summary: "match the UI to clearhelix.foundable.app; then \"set the website so that I can demo it, give me an admin login\"."
 generated: true
+cssclasses: [pep-note, pep-session]
 ---
 
 # 2026-12-18 (light restyle and demo)

@@ -4,6 +4,7 @@ date: 2026-12-24
 title: "2026-12-24 (Stripe slot, zip)"
 summary: "a zip of the project (sent; Gmail blocks it because it contains a .js file, suggested GitHub download link or Drive); then \"add a place for a stripe integration\"."
 generated: true
+cssclasses: [pep-note, pep-session]
 ---
 
 # 2026-12-24 (Stripe slot, zip)
